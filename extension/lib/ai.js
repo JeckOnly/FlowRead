@@ -25,13 +25,15 @@ export const ANNOTATE_PROMPT = `你是英语阅读助手，帮助{{NATIVE}}母�
 1. 候选生词里确实超出读者水平的保留；人名、地名、机构名，以及这个水平的读者大概率认识、或能从构词轻松猜出的，去掉。
 2. 补充候选里没有、但在本句中用的是不常见意思的常见词（熟词僻义），例如 "markets brace for…" 里的 brace（准备应对）。
 3. 补充意思不能从字面推出的短语动词、习语和固定搭配，例如 rule out、in the wake of。
-每条给出：
-- p：段落编号（数字）
-- text：文中原样出现的连续文本，大小写与原文一致，不要改写或省略中间的词
-- gloss：本句语境下的{{LANG}}释义，不超过 {{GLEN}}
-- level：CEFR 难度等级，A1、A2、B1、B2、C1、C2 之一
-- kind：word（生词）、sense（熟词僻义）、phrase（短语/习语）之一
-宁缺毋滥，每段最多 12 条。只输出 JSON：{"items":[{"p":1,"text":"…","gloss":"…","level":"B2","kind":"word"}]}，不要输出其他内容。`;
+每条注释用五元素数组，顺序固定为 [段落编号,原文,释义,难度,类型]：
+- 段落编号：从 1 开始的数字，对应 [P1]、[P2] 等
+- 原文：文中原样出现的连续文本，大小写与原文一致，不要改写或省略中间的词
+- 释义：本句语境下的{{LANG}}释义，不超过 {{GLEN}}
+- 难度：CEFR 等级，A1、A2、B1、B2、C1、C2 之一
+- 类型：word（生词）、sense（熟词僻义）、phrase（短语/习语）之一
+宁缺毋滥，每段最多 12 条。只输出单行紧凑 JSON，不要缩进、换行、字符串外的空格、Markdown 或其他内容。
+示例：{"items":[[1,"brace","准备应对","C1","sense"],[2,"rule out","排除","B2","phrase"]]}
+没有需要注释的表达时输出 {"items":[]}。`;
 
 const CEFR_BY_LEVEL = [[1500, 'A2'], [3500, 'B1'], [4500, 'B1–B2'], [6500, 'B2'], [8000, 'B2–C1'], [11000, 'C1'], [Infinity, 'C2']];
 
@@ -211,11 +213,20 @@ function parseJson(text) {
 
 const KINDS = new Set(['word', 'sense', 'phrase']);
 
+// 新版五元素数组和旧版对象共用后续校验与缓存格式。
+function unpackItem(row) {
+  if (!Array.isArray(row)) return row;
+  if (row.length !== 5 || !Number.isInteger(row[0])) return null;
+  const [p, text, gloss, level, kind] = row;
+  return { p, text, gloss, level, kind };
+}
+
 // 校验模型输出：文本必须真的出现在对应段落里
 function cleanItems(raw, paras) {
   const out = paras.map(() => []);
   let valid = raw.items.length === 0;
-  for (const it of raw.items) {
+  for (const row of raw.items) {
+    const it = unpackItem(row);
     if (typeof it?.text !== 'string' || typeof it.gloss !== 'string') continue;
     const p = Number(it.p) - 1;
     const text = it.text.trim();

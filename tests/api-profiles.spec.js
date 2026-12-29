@@ -250,11 +250,31 @@ test('429 只暂停受限配置，队列和新请求使用各自备用，等待�
   expect(log[1]).toMatchObject({ path: '/backup/v1/chat/completions', auth: 'Bearer sk-test-backup' });
 });
 
+test('注释数组与旧对象兼容，混合返回时共用校验和去重', async ({ context, extId, sw, mock }) => {
+  await setStorage(sw, profiles(mock));
+  const page = await options(context, extId);
+  const legacy = { p: 1, text: 'tariffs', gloss: '关税', level: 'B2', kind: 'word' };
+  const items = [
+    legacy,
+    { p: 1, text: 'brace', gloss: '支架', level: 'B2', kind: 'word' },
+    [1, 'brace', '准备应对。', 'c1', 'sense'],
+    [1, 'markets', '缺少字段', 'B2'],
+    [1, 'markets', '多余字段', 'B2', 'word', 'extra'],
+    [2, 'markets', '段号越界', 'B2', 'word'],
+  ];
+  await mock.control({ chat: { [main]: { reply: JSON.stringify({ items }) } } });
+  expect(await annotate(page, 'markets brace for tariffs')).toEqual({ ok: true, data: [{ items: [
+    { text: 'tariffs', gloss: '关税', level: 'B2', kind: 'word' },
+    { text: 'brace', gloss: '准备应对', level: 'C1', kind: 'sense' },
+  ] }] });
+  expect(await models(mock)).toEqual([main]);
+});
+
 test('网络中断、空回复、错误 JSON 切换，合法空列表成功，缓存区分真实接口', async ({ context, extId, sw, mock }) => {
   await setStorage(sw, profiles(mock));
   const page = await options(context, extId);
   for (const [i, mode] of [{ disconnect: true }, { reply: '' }, { reply: 'not JSON' },
-    { reply: '{"words":[]}' }, { reply: '{"items":[{}]}' }, { status: 401 }].entries()) {
+    { reply: '{"words":[]}' }, { reply: '{"items":[{}]}' }, { reply: '{"items":[[1,"tariffs","税"]]}' }, { status: 401 }].entries()) {
     await mock.control({ chat: { [main]: mode, [backup]: { reply: '{"items":[]}' } } });
     const res = await annotate(page, 'tariffs ' + i);
     expect(res).toEqual({ ok: true, data: [{ items: [] }] });
@@ -264,7 +284,7 @@ test('网络中断、空回复、错误 JSON 切换，合法空列表成功，�
   expect((await annotate(page, 'tariffs 0')).data[0].items[0].text).toBe('tariffs');
   await setStorage(sw, { apiAnnotate: order('alt', 'main') });
   expect((await annotate(page, 'tariffs 0')).data).toEqual([{ items: [] }]);
-  expect((await models(mock)).length).toBe(13);
+  expect((await models(mock)).length).toBe(15);
 });
 
 test('解释流中断先清空并重新生成，关闭词卡后取消且不再切换', async ({ context, sw, mock }) => {

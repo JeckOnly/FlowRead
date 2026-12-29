@@ -95,10 +95,10 @@ export function startMockServer(port = 18080) {
       for (const w of cands.split(/,\s*/).filter((x) => x && x !== '（无）')) {
         if (w === 'chancellor') continue;
         const hit = new RegExp(`\\b${w}\\b`, 'i').exec(text);
-        if (hit) items.push({ p: Number(n), text: hit[0], gloss: `语境·${w}`, level: 'B2', kind: 'word' });
+        if (hit) items.push([Number(n), hit[0], `语境·${w}`, 'B2', 'word']);
       }
-      for (const x of EXTRA) if (x.re.test(text)) items.push({ p: Number(n), text: x.text, gloss: x.gloss, level: x.level, kind: x.kind });
-      if (i === 0) items.push({ p: Number(n), text: 'not in this paragraph at all', gloss: '无效', level: 'B1', kind: 'phrase' });
+      for (const x of EXTRA) if (x.re.test(text)) items.push([Number(n), x.text, x.gloss, x.level, x.kind]);
+      if (i === 0) items.push([Number(n), 'not in this paragraph at all', '无效', 'B1', 'phrase']);
     });
     return JSON.stringify({ items });
   }

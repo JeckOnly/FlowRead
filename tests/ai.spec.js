@@ -556,6 +556,9 @@ test.describe('AI 优化注释：语境释义 + 难度分级', () => {
     const calls = await annotateCalls(mock);
     expect(calls[0].messages[0].content).toContain('读者的英语词汇量约 4500 词（约四级水平，相当于 CEFR B1–B2）');
     expect(calls[0].messages[0].content).toContain('熟词僻义');
+    expect(calls[0].messages[0].content).toContain('单行紧凑 JSON');
+    expect(calls[0].messages[0].content).toContain('{"items":[[1,"brace","准备应对","C1","sense"],[2,"rule out","排除","B2","phrase"]]}');
+    expect(calls[0].messages[0].content).toContain('{"items":[]}');
     expect(calls.some((c) => c.messages[1].content.includes('[P2]'))).toBe(true);
     expect(calls[0].messages[1].content).toMatch(/候选生词：.*tariffs/);
   });
@@ -682,6 +685,7 @@ test.describe('AI 优化注释：语境释义 + 难度分级', () => {
     await expect(page.locator('#p1')).toHaveAttribute('data-ik-ai', 'done');
     const req = (await requests()).find((b) => b.instructions.includes('"items"'));
     expect(req).toMatchObject({ model: 'gpt-mock-mini', store: false, stream: true });
+    expect(req.instructions).toContain('[段落编号,原文,释义,难度,类型]');
     expect(req).not.toHaveProperty('temperature');
     await page.locator('#p1 ik-a[data-l="tariff"]').first().click();
     await cardLocator(page).getByRole('button', { name: 'AI 语境解释' }).click();
