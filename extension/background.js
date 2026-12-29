@@ -132,7 +132,9 @@ const handlers = {
   async quizEstimate({ answers }) { return { level: dict.estimateLevel(answers) }; },
   async annotate({ paras }) { return ai.annotate({ paras }); },
   async listModels({ provider, apiBase, apiKey }) { return ai.listModels(provider, { apiBase, apiKey }); },
-  async testConnection({ provider, apiBase, apiKey, model, effort }) { return ai.testConnection(provider, { apiBase, apiKey, model, effort }); },
+  async testConnection({ provider, id, apiBase, apiKey, model, effort, limit }) {
+    return ai.testConnection(provider, { id, apiBase, apiKey, model, effort, limit });
+  },
   async chatgptStatus() { return chatgpt.status(); },
   async chatgptLogin({ newAccount }) { return chatgpt.startLogin({ newAccount }); },
   async chatgptLogout() { return chatgpt.logout(); },
@@ -172,7 +174,8 @@ chrome.runtime.onConnect.addListener((port) => {
   port.onMessage.addListener(async (req) => {
     try {
       await ready();
-      await ai.explain(req, (delta) => { if (!closed) port.postMessage({ type: 'delta', text: delta }); }, ctrl.signal);
+      const send = (msg) => { if (!closed) port.postMessage(msg); };
+      await ai.explain(req, (text) => send({ type: 'delta', text }), ctrl.signal, () => send({ type: 'switch' }));
       if (!closed) port.postMessage({ type: 'done' });
     } catch (err) {
       if (!closed) port.postMessage({ type: 'error', error: errorPayload(err) });

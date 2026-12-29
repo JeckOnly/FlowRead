@@ -567,7 +567,7 @@
     "message": "모델 목록을 가져오는 중…"
   },
   "got_models": {
-    "message": "모델 {0}개를 찾았습니다. 「모델」 칸에서 선택하세요."
+    "message": "모델 {0}개를 찾았습니다. 모델 드롭다운에서 선택하세요."
   },
   "testing": {
     "message": "테스트 중…"
@@ -835,5 +835,116 @@
   },
   "empty_reply": {
     "message": "모델이 아무것도 반환하지 않았습니다"
+  },
+  "api_annotation": {
+    "message": "AI 주석"
+  },
+  "api_explanation": {
+    "message": "AI 설명"
+  },
+  "api_library": {
+    "message": "설정 목록"
+  },
+  "api_no_route": {
+    "message": "설정 목록에서 {0} 모델을 추가하세요."
+  },
+  "api_fallback": {
+    "message": "모든 API 키 요청이 실패하면 ChatGPT 계정 사용"
+  },
+  "api_fallback_note": {
+    "message": "전환 시 주석과 설명은 아래에서 각각 설정한 모델과 사고 수준을 사용합니다. 해당 텍스트가 OpenAI로 전송되며 ChatGPT 요금제 사용량에 포함됩니다."
+  },
+  "api_plan_ready": {
+    "message": "ChatGPT 요금제 사용 승인됨"
+  },
+  "api_switching": {
+    "message": "모델을 전환하여 다시 생성 중…"
+  },
+  "api_timeout": {
+    "message": "응답 시간이 초과되었습니다. 다시 시도하세요."
+  },
+  "api_incomplete": {
+    "message": "응답이 끊겼거나 형식이 잘못되었습니다. 다시 시도하세요."
+  },
+  "api_order_hint": {
+    "message": "왼쪽 손잡이로 순서를 바꾸세요. 동시 요청 한도에 도달하면 대기하고 실패나 요청 제한 시 다음 모델로 전환합니다."
+  },
+  "api_disclosure": {
+    "message": "전환 시 같은 내용이 선택한 여러 제공업체로 전송되고 각각 요금이 부과될 수 있습니다."
+  },
+  "api_library_hint": {
+    "message": "저장한 후 AI 주석이나 AI 설명 탭에서 모델을 추가하세요."
+  },
+  "api_manage": {
+    "message": "설정 관리"
+  },
+  "api_add": {
+    "message": "목록에서 모델 추가"
+  },
+  "api_new": {
+    "message": "설정 추가"
+  },
+  "api_edit": {
+    "message": "편집"
+  },
+  "api_delete": {
+    "message": "삭제"
+  },
+  "api_delete_confirm": {
+    "message": "“{0}” 설정과 API 키를 삭제할까요?"
+  },
+  "api_affected": {
+    "message": "이 변경 사항은 {0}에 적용됩니다."
+  },
+  "api_preset": {
+    "message": "제공업체 프리셋"
+  },
+  "api_manual_model": {
+    "message": "모델 ID 직접 입력"
+  },
+  "api_unlisted_model": {
+    "message": "{0} (목록에 없음)"
+  },
+  "api_empty_models": {
+    "message": "반환된 모델이 없습니다. 모델 ID 직접 입력을 선택하세요."
+  },
+  "api_name": {
+    "message": "설정 이름 (선택)"
+  },
+  "api_limit": {
+    "message": "동시 요청 수"
+  },
+  "api_shared_limit": {
+    "message": "1~16, 모든 탭의 주석과 설명에서 공유"
+  },
+  "api_primary": {
+    "message": "기본"
+  },
+  "api_backup": {
+    "message": "예비 {0}"
+  },
+  "api_thinking": {
+    "message": "사고"
+  },
+  "api_off": {
+    "message": "끄기"
+  },
+  "api_on": {
+    "message": "켜기"
+  },
+  "api_up": {
+    "message": "{0} 위로"
+  },
+  "api_down": {
+    "message": "{0} 아래로"
+  },
+  "api_drag": {
+    "message": "드래그하여 정렬"
+  },
+  "api_limited": {
+    "message": "요청 제한 · {0}초"
+  },
+  "api_conflict": {
+    "message": "다른 창에서 설정이 변경되었습니다. 취소한 후 다시 여세요."
   }
 }

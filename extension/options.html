@@ -175,15 +175,65 @@
     <div class="provider-cards">
       <div class="pcard" id="pcard-apikey">
         <label class="pcard-head"><input type="radio" name="provider" value="apikey"> <span data-i18n="apikey_head">使用 API Key（OpenAI 兼容接口）</span></label>
-        <div class="field"><label for="apiBase" data-i18n="api_base">接口地址</label><input type="url" id="apiBase" placeholder="https://api.openai.com/v1" spellcheck="false"></div>
-        <div class="field"><label for="apiKey">API Key</label>
-          <div class="key-row"><input type="password" id="apiKey" placeholder="sk-…" autocomplete="off" spellcheck="false"><button class="btn" id="toggleKey" type="button" data-i18n="show">显示</button></div>
-          <div class="small muted" style="margin-top:4px" data-i18n="api_key_note">只保存在本机（chrome.storage.local），不会同步，也不会发给接口地址以外的任何服务。</div>
+        <div class="api-tabs" role="tablist" data-i18n-aria="apikey_head">
+          <button role="tab" id="apiAnnotate" aria-controls="apiOrder" data-i18n="api_annotation">AI 注释</button>
+          <button role="tab" id="apiExplain" aria-controls="apiOrder" data-i18n="api_explanation">AI 解释</button>
+          <button role="tab" id="apiProfiles" aria-controls="apiLibrary" data-i18n="api_library">配置库</button>
         </div>
-        <div class="field"><label for="apiModel" data-i18n="model">模型</label>
-          <div class="model-row"><input type="text" id="apiModel" list="apiModels" placeholder="gpt-4o-mini" spellcheck="false"><datalist id="apiModels"></datalist><button class="btn" id="fetchModels" type="button" data-i18n="fetch_models">获取模型列表</button></div>
+        <div id="apiOrder" role="tabpanel" hidden>
+          <p class="small muted" data-i18n="api_order_hint"></p>
+          <div id="apiRoute" class="api-list"></div>
+          <div class="api-add">
+            <select id="apiAdd" data-i18n-aria="api_add"></select>
+            <button class="btn link" id="apiManage" data-i18n="api_manage"></button>
+          </div>
+          <p class="small muted" data-i18n="api_disclosure"></p>
         </div>
-        <div class="row wrap"><button class="btn" id="testApi" type="button" data-i18n="test_conn">测试连接</button><span class="status" id="apiStatus" role="status"></span></div>
+        <div id="apiLibrary" role="tabpanel" aria-labelledby="apiProfiles">
+          <div id="apiSaved" hidden>
+            <div class="row between wrap">
+              <span class="small muted grow" data-i18n="api_library_hint"></span>
+              <button class="btn primary" id="apiNew" data-i18n="api_new"></button>
+            </div>
+            <div id="apiList" class="api-list"></div>
+          </div>
+          <form id="apiEditor" autocomplete="off" novalidate hidden>
+            <div class="api-fields">
+              <div class="field"><label for="apiPreset" data-i18n="api_preset"></label><select id="apiPreset"></select></div>
+              <div class="field"><label for="apiName" data-i18n="api_name"></label><input type="text" id="apiName" maxlength="60"></div>
+            </div>
+            <div class="field"><label for="apiBase" data-i18n="api_base">接口地址</label><input type="url" id="apiBase" placeholder="https://api.openai.com/v1" spellcheck="false"></div>
+            <div class="field"><label for="apiKey">API Key</label>
+              <div class="key-row"><input type="password" id="apiKey" placeholder="sk-…" autocomplete="off" spellcheck="false"><button class="btn" id="toggleKey" type="button" data-i18n="show">显示</button></div>
+              <div class="small muted" style="margin-top:4px" data-i18n="api_key_note">只保存在本机（chrome.storage.local），不会同步，也不会发给接口地址以外的任何服务。</div>
+            </div>
+            <div class="field"><label for="apiModel" data-i18n="model">模型</label>
+              <div class="model-row">
+                <select id="apiModel"></select>
+                <button class="btn" id="fetchModels" type="button" data-i18n="fetch_models">获取模型列表</button>
+              </div>
+              <input type="text" id="apiModelCustom" data-i18n-aria="api_manual_model" placeholder="gpt-4o-mini" spellcheck="false" hidden>
+            </div>
+            <div class="api-concurrency">
+              <label for="apiLimit" data-i18n="api_limit"></label>
+              <input type="number" id="apiLimit" min="1" step="1" required>
+              <span class="small muted" data-i18n="api_shared_limit"></span>
+            </div>
+            <div class="row wrap">
+              <button type="submit" class="btn primary" id="saveApi" data-i18n="save"></button>
+              <button class="btn" id="testApi" type="button" data-i18n="test_conn"></button>
+              <button class="btn link" id="apiCancel" type="button" data-i18n="cancel"></button>
+            </div>
+          </form>
+        </div>
+        <div class="status" id="apiStatus" role="status"></div>
+        <div id="apiFallbackRow" hidden>
+          <div class="row between">
+            <label class="grow" for="apiChatgptFallback" data-i18n="api_fallback"></label>
+            <label class="switch"><input type="checkbox" id="apiChatgptFallback" aria-describedby="apiFallbackNote"><span></span></label>
+          </div>
+          <p id="apiFallbackNote" class="small muted" data-i18n="api_fallback_note"></p>
+        </div>
       </div>
 
       <div class="pcard" id="pcard-chatgpt">

@@ -567,7 +567,7 @@
     "message": "モデル一覧を取得中…"
   },
   "got_models": {
-    "message": "{0} 個のモデルが見つかりました。「モデル」欄で選択してください。"
+    "message": "{0} 個のモデルが見つかりました。「モデル」のプルダウンから選択してください。"
   },
   "testing": {
     "message": "テスト中…"
@@ -835,5 +835,116 @@
   },
   "empty_reply": {
     "message": "モデルから何も返ってきませんでした"
+  },
+  "api_annotation": {
+    "message": "AI 注釈"
+  },
+  "api_explanation": {
+    "message": "AI 解説"
+  },
+  "api_library": {
+    "message": "設定一覧"
+  },
+  "api_no_route": {
+    "message": "設定一覧から{0}のモデルを追加してください。"
+  },
+  "api_fallback": {
+    "message": "すべての API キー接続先で失敗した場合に ChatGPT を使う"
+  },
+  "api_fallback_note": {
+    "message": "切り替え時は、注釈と解説にそれぞれ下のモデルと思考レベルを使います。対象の文章は OpenAI に送信され、ChatGPT プランの利用枠を消費します。"
+  },
+  "api_plan_ready": {
+    "message": "ChatGPT プランの利用を許可済み"
+  },
+  "api_switching": {
+    "message": "モデルを切り替えて再生成中…"
+  },
+  "api_timeout": {
+    "message": "タイムアウトしました。再試行してください。"
+  },
+  "api_incomplete": {
+    "message": "応答が不完全か形式が無効です。再試行してください。"
+  },
+  "api_order_hint": {
+    "message": "左のハンドルで並べ替えます。混雑時は順番を待ち、失敗時や制限時に次へ切り替えます。"
+  },
+  "api_disclosure": {
+    "message": "切り替え時に同じ文章が選択した複数の提供元に送られ、個別に課金される場合があります。"
+  },
+  "api_library_hint": {
+    "message": "保存後、AI 注釈または AI 解説のタブでモデルを追加します。"
+  },
+  "api_manage": {
+    "message": "設定を管理"
+  },
+  "api_add": {
+    "message": "一覧からモデルを追加"
+  },
+  "api_new": {
+    "message": "設定を追加"
+  },
+  "api_edit": {
+    "message": "編集"
+  },
+  "api_delete": {
+    "message": "削除"
+  },
+  "api_delete_confirm": {
+    "message": "「{0}」とその API キーを削除しますか？"
+  },
+  "api_affected": {
+    "message": "変更は {0} に反映されます。"
+  },
+  "api_preset": {
+    "message": "提供元のプリセット"
+  },
+  "api_manual_model": {
+    "message": "モデル ID を手入力"
+  },
+  "api_unlisted_model": {
+    "message": "{0}（一覧外）"
+  },
+  "api_empty_models": {
+    "message": "モデルが見つかりません。「モデル ID を手入力」を選択できます。"
+  },
+  "api_name": {
+    "message": "設定名（任意）"
+  },
+  "api_limit": {
+    "message": "同時リクエスト数"
+  },
+  "api_shared_limit": {
+    "message": "1～16、全タブの注釈と解説で共有"
+  },
+  "api_primary": {
+    "message": "優先"
+  },
+  "api_backup": {
+    "message": "予備 {0}"
+  },
+  "api_thinking": {
+    "message": "思考"
+  },
+  "api_off": {
+    "message": "オフ"
+  },
+  "api_on": {
+    "message": "オン"
+  },
+  "api_up": {
+    "message": "{0} を上へ"
+  },
+  "api_down": {
+    "message": "{0} を下へ"
+  },
+  "api_drag": {
+    "message": "ドラッグして並べ替え"
+  },
+  "api_limited": {
+    "message": "制限中 · {0}秒"
+  },
+  "api_conflict": {
+    "message": "他の画面で変更されました。キャンセルして開き直してください。"
   }
 }

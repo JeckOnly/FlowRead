@@ -1,4 +1,4 @@
-import { test, expect, setStorage, getStorage, waitAnnotated, cardLocator, GOOD_KEY } from './helpers.js';
+import { test, expect, mockAPI, setStorage, getStorage, waitAnnotated, cardLocator, GOOD_KEY } from './helpers.js';
 
 async function openOptions(context, extId) {
   const page = await context.newPage();
@@ -39,30 +39,39 @@ test.describe('A. API Key 方式', () => {
 
     // Key 错误
     await opt.fill('#apiBase', `${mock.base}/v1`);
-    await opt.locator('#apiBase').dispatchEvent('change');
+    await expect(opt.locator('#apiKey')).toHaveValue('');
+    await opt.fill('#apiKey', 'sk-wrong');
     await opt.getByRole('button', { name: '获取模型列表' }).click();
     await expect(opt.locator('#apiStatus')).toContainText('API Key 无效或已过期（HTTP 401）');
 
     // Key 正确
     await opt.fill('#apiKey', GOOD_KEY);
     await opt.locator('#apiKey').dispatchEvent('change');
-    await opt.fill('#apiModel', '');
+    await expect(opt.locator('#apiModelCustom')).toBeVisible();
     await opt.getByRole('button', { name: '获取模型列表' }).click();
     await expect(opt.locator('#apiStatus')).toContainText('获取到 2 个模型');
     await expect(opt.locator('#apiModel')).toHaveValue('mock-chat-1');
 
     // 模型名错误
-    await opt.fill('#apiModel', 'no-such-model');
+    await opt.selectOption('#apiModel', '');
+    await opt.fill('#apiModelCustom', 'no-such-model');
     await opt.getByRole('button', { name: '测试连接' }).first().click();
     await expect(opt.locator('#apiStatus')).toContainText('接口地址或模型名不正确（HTTP 404）');
 
-    await opt.fill('#apiModel', 'mock-chat-2');
-    await opt.locator('#apiModel').dispatchEvent('change');
+    await opt.selectOption('#apiModel', 'mock-chat-2');
+    await expect(opt.locator('#apiModelCustom')).toBeHidden();
     await opt.getByRole('button', { name: '测试连接' }).first().click();
     await expect(opt.locator('#apiStatus')).toContainText('连接成功');
 
-    const st = await getStorage(sw, ['apiKey', 'apiModel', 'apiBase', 'aiProvider']);
-    expect(st).toMatchObject({ apiKey: GOOD_KEY, apiModel: 'mock-chat-2', apiBase: `${mock.base}/v1` });
+    await opt.click('#saveApi');
+    await expect(opt.locator('#apiList')).toContainText('mock-chat-2');
+    await opt.click('#apiExplain');
+    await opt.selectOption('#apiAdd', { index: 1 });
+    await expect(opt.locator('#apiRoute .api-row')).toHaveCount(1);
+    const st = await getStorage(sw, ['apiProfiles', 'apiExplain', 'apiKey', 'aiProvider']);
+    expect(st.apiProfiles[0]).toMatchObject({ apiKey: GOOD_KEY, model: 'mock-chat-2', apiBase: mock.base + '/v1' });
+    expect(st.apiExplain).toEqual([{ id: st.apiProfiles[0].id, thinking: 'default' }]);
+    expect(st.apiKey).toBeUndefined();
     expect(st.aiProvider ?? 'apikey').toBe('apikey'); // 未写入时取默认值
     // Key 不写进 sync 存储
     expect(await sw.evaluate(() => chrome.storage.sync.get(null))).toEqual({});
@@ -86,7 +95,7 @@ test.describe('A. API Key 方式', () => {
   });
 
   test('AI 解释变长后词卡整张保持在窗口内', async ({ context, mock, sw }) => {
-    await setStorage(sw, { apiBase: `${mock.base}/v1`, apiKey: GOOD_KEY, apiModel: 'mock-chat-1' });
+    await setStorage(sw, mockAPI(mock));
     const page = await context.newPage();
     await page.setViewportSize({ width: 900, height: 420 });
     await page.goto(mock.page('article.html'));
@@ -113,7 +122,7 @@ test.describe('A. API Key 方式', () => {
   });
 
   test('划选短语时直接调用 AI', async ({ context, mock, sw }) => {
-    await setStorage(sw, { apiBase: `${mock.base}/v1`, apiKey: GOOD_KEY, apiModel: 'mock-chat-1' });
+    await setStorage(sw, mockAPI(mock));
     const page = await context.newPage();
     await page.goto(mock.page('article.html'));
     await waitAnnotated(page, '#p1');
@@ -138,7 +147,7 @@ test.describe('A. API Key 方式', () => {
   });
 
   test('自动语境注释：按段落调用并替换释义', async ({ context, mock, sw }) => {
-    await setStorage(sw, { apiBase: `${mock.base}/v1`, apiKey: GOOD_KEY, apiModel: 'mock-chat-1', autoAI: true, showPhonetic: true });
+    await setStorage(sw, { ...mockAPI(mock), autoAI: true, showPhonetic: true });
     const page = await context.newPage();
     await page.goto(mock.page('article.html'));
     await expect(page.locator('#p1 ik-a[data-ai="1"]').first()).toBeVisible();
@@ -509,7 +518,7 @@ test.describe('OAuth 回调拦截', () => {
 
 test.describe('AI 优化注释：语境释义 + 难度分级', () => {
   const setupAI = (sw, mock, extra = {}) => setStorage(sw, {
-    apiBase: `${mock.base}/v1`, apiKey: GOOD_KEY, apiModel: 'mock-chat-1', autoAI: true, ...extra,
+    ...mockAPI(mock), autoAI: true, ...extra,
   });
   const annotateCalls = async (mock) => (await logOf(mock, '/v1/chat/completions'))
     .map((e) => JSON.parse(e.body)).filter((b) => b.messages[0].content.includes('"items"'));

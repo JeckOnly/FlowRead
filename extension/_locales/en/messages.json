@@ -567,7 +567,7 @@
     "message": "Fetching models…"
   },
   "got_models": {
-    "message": "Found {0} models. Pick one in the Model field."
+    "message": "Found {0} models. Choose one from the Model dropdown."
   },
   "testing": {
     "message": "Testing…"
@@ -835,5 +835,116 @@
   },
   "empty_reply": {
     "message": "The model returned nothing"
+  },
+  "api_annotation": {
+    "message": "AI glosses"
+  },
+  "api_explanation": {
+    "message": "AI explanations"
+  },
+  "api_library": {
+    "message": "Library"
+  },
+  "api_no_route": {
+    "message": "Add a model from the library for {0}."
+  },
+  "api_fallback": {
+    "message": "Use ChatGPT if all API key endpoints fail"
+  },
+  "api_fallback_note": {
+    "message": "Each feature uses its own ChatGPT model and reasoning level below. Fallback sends the text to OpenAI and counts toward your ChatGPT plan."
+  },
+  "api_plan_ready": {
+    "message": "ChatGPT plan authorized"
+  },
+  "api_switching": {
+    "message": "Switching models and starting over…"
+  },
+  "api_timeout": {
+    "message": "The model timed out. Try again."
+  },
+  "api_incomplete": {
+    "message": "Incomplete or invalid response. Try again."
+  },
+  "api_order_hint": {
+    "message": "Drag to reorder. Requests wait for a free slot and switch only on failure or rate limits."
+  },
+  "api_disclosure": {
+    "message": "On failover, multiple selected providers may receive the same text and charge separately."
+  },
+  "api_library_hint": {
+    "message": "After saving, add models in AI glosses or AI explanations."
+  },
+  "api_manage": {
+    "message": "Manage library"
+  },
+  "api_add": {
+    "message": "Add a model from the library"
+  },
+  "api_new": {
+    "message": "New profile"
+  },
+  "api_edit": {
+    "message": "Edit"
+  },
+  "api_delete": {
+    "message": "Delete"
+  },
+  "api_delete_confirm": {
+    "message": "Delete “{0}” and its API key?"
+  },
+  "api_affected": {
+    "message": "This change affects {0}."
+  },
+  "api_preset": {
+    "message": "Provider preset"
+  },
+  "api_manual_model": {
+    "message": "Enter model ID manually"
+  },
+  "api_unlisted_model": {
+    "message": "{0} (not listed)"
+  },
+  "api_empty_models": {
+    "message": "No models returned. Choose “Enter model ID manually”."
+  },
+  "api_name": {
+    "message": "Profile name (optional)"
+  },
+  "api_limit": {
+    "message": "Concurrency"
+  },
+  "api_shared_limit": {
+    "message": "1–16, shared by both features across all tabs"
+  },
+  "api_primary": {
+    "message": "Primary"
+  },
+  "api_backup": {
+    "message": "Backup {0}"
+  },
+  "api_thinking": {
+    "message": "Thinking"
+  },
+  "api_off": {
+    "message": "Off"
+  },
+  "api_on": {
+    "message": "On"
+  },
+  "api_up": {
+    "message": "Move {0} up"
+  },
+  "api_down": {
+    "message": "Move {0} down"
+  },
+  "api_drag": {
+    "message": "Drag to reorder"
+  },
+  "api_limited": {
+    "message": "Rate limited · {0}s"
+  },
+  "api_conflict": {
+    "message": "This profile changed elsewhere. Cancel and reopen it."
   }
 }

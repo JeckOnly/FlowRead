@@ -567,7 +567,7 @@
     "message": "正在获取模型列表…"
   },
   "got_models": {
-    "message": "获取到 {0} 个模型，可在「模型」输入框中选择。"
+    "message": "获取到 {0} 个模型，请在「模型」下拉菜单中选择。"
   },
   "testing": {
     "message": "正在测试…"
@@ -835,5 +835,116 @@
   },
   "empty_reply": {
     "message": "模型没有返回内容"
+  },
+  "api_annotation": {
+    "message": "AI 注释"
+  },
+  "api_explanation": {
+    "message": "AI 解释"
+  },
+  "api_library": {
+    "message": "配置库"
+  },
+  "api_no_route": {
+    "message": "请从配置库为{0}添加模型"
+  },
+  "api_fallback": {
+    "message": "API Key 接口全部失败时，使用 ChatGPT 账号"
+  },
+  "api_fallback_note": {
+    "message": "回退时，AI 注释和 AI 解释分别使用下方的模型与思考等级。相关文字会发送给 OpenAI，并消耗 ChatGPT 套餐用量。"
+  },
+  "api_plan_ready": {
+    "message": "已授权使用 ChatGPT 套餐"
+  },
+  "api_switching": {
+    "message": "正在切换模型，重新生成…"
+  },
+  "api_timeout": {
+    "message": "模型响应超时，请重试"
+  },
+  "api_incomplete": {
+    "message": "模型回复中断或格式有误，请重试"
+  },
+  "api_order_hint": {
+    "message": "拖动左侧手柄调整顺序。首选接口并发已满时排队，失败或限流时按顺序切换。"
+  },
+  "api_disclosure": {
+    "message": "切换时，同一段内容可能发给多个已选服务商，并分别计费。"
+  },
+  "api_library_hint": {
+    "message": "保存后，在 AI 注释或 AI 解释页签中添加模型。"
+  },
+  "api_manage": {
+    "message": "管理配置库"
+  },
+  "api_add": {
+    "message": "从配置库添加模型"
+  },
+  "api_new": {
+    "message": "新增配置"
+  },
+  "api_edit": {
+    "message": "编辑"
+  },
+  "api_delete": {
+    "message": "删除"
+  },
+  "api_delete_confirm": {
+    "message": "删除「{0}」及其 API Key？"
+  },
+  "api_affected": {
+    "message": "更改将同时影响 {0}"
+  },
+  "api_preset": {
+    "message": "服务商预设"
+  },
+  "api_manual_model": {
+    "message": "手动输入模型 ID"
+  },
+  "api_unlisted_model": {
+    "message": "{0}（列表外）"
+  },
+  "api_empty_models": {
+    "message": "接口未返回模型，可选择「手动输入模型 ID」。"
+  },
+  "api_name": {
+    "message": "配置名称（可选）"
+  },
+  "api_limit": {
+    "message": "并发上限"
+  },
+  "api_shared_limit": {
+    "message": "1–16，所有页面的注释和解释共享"
+  },
+  "api_primary": {
+    "message": "首选"
+  },
+  "api_backup": {
+    "message": "备用 {0}"
+  },
+  "api_thinking": {
+    "message": "思考"
+  },
+  "api_off": {
+    "message": "关闭"
+  },
+  "api_on": {
+    "message": "开启"
+  },
+  "api_up": {
+    "message": "上移 {0}"
+  },
+  "api_down": {
+    "message": "下移 {0}"
+  },
+  "api_drag": {
+    "message": "拖动排序"
+  },
+  "api_limited": {
+    "message": "限流中 · {0} 秒"
+  },
+  "api_conflict": {
+    "message": "配置已在其他窗口更改，请取消后重新编辑。"
   }
 }

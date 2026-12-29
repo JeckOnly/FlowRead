@@ -378,7 +378,7 @@ function needLogin(message) {
 }
 
 async function clearTokens() {
-  await chrome.storage.local.remove('chatgptAuth');
+  await chrome.storage.local.remove(['chatgptAuth', 'apiChatgptFallback']);
 }
 
 export async function getAuth({ forceRefresh = false } = {}) {
@@ -387,7 +387,11 @@ export async function getAuth({ forceRefresh = false } = {}) {
   if (!auth.planEnabled) {
     throw new AIError(t('plan_disabled'), { code: 'plan_disabled' });
   }
-  if (forceRefresh || auth.expiresAt - 60e3 < Date.now()) return refresh();
+  if (forceRefresh || auth.expiresAt - 60e3 < Date.now()) {
+    const next = await refresh();
+    if (!next.planEnabled) throw new AIError(t('plan_disabled'), { code: 'plan_disabled' });
+    return next;
+  }
   return auth;
 }
 

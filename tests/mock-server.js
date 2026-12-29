@@ -250,16 +250,31 @@ export function startMockServer(port = 18080) {
           });
         }
         if (tok !== GOOD_KEY) return json(res, 401, { error: { message: 'Incorrect API key provided', type: 'invalid_request_error', code: 'invalid_api_key' } });
-        return json(res, 200, { object: 'list', data: [{ id: 'mock-chat-1', object: 'model' }, { id: 'mock-chat-2', object: 'model' }] });
+        return json(res, 200, { object: 'list', data: state.control.apiModels ?? [{ id: 'mock-chat-1', object: 'model' }, { id: 'mock-chat-2', object: 'model' }] });
       }
 
       // ---------- A. Chat Completions ----------
-      if (url.pathname === '/v1/chat/completions' && req.method === 'POST') {
-        if (bearer(req) !== GOOD_KEY) return json(res, 401, { error: { message: 'Incorrect API key provided', code: 'invalid_api_key' } });
+      if (['/v1/chat/completions', '/backup/v1/chat/completions'].includes(url.pathname) && req.method === 'POST') {
+        const key = url.pathname.startsWith('/backup/') ? 'sk-test-backup' : GOOD_KEY;
+        if (bearer(req) !== key) return json(res, 401, { error: { message: 'Incorrect API key provided', code: 'invalid_api_key' } });
         const j = JSON.parse(body);
         if (!j.model?.startsWith('mock-chat')) return json(res, 404, { error: { message: `The model ${j.model} does not exist` } });
         const sys = j.messages.find((m) => m.role === 'system')?.content || '';
         const user = j.messages.find((m) => m.role === 'user')?.content || '';
+        const mode = state.control.chat?.[j.model] || {};
+        if (mode.delay) await sleep(mode.delay);
+        if (mode.status) {
+          if (mode.retry) res.setHeader('Retry-After', mode.retry);
+          return json(res, mode.status, { error: { message: 'mock error ' + key } });
+        }
+        if (mode.partial) {
+          sseStart(res);
+          res.write('data: {"choices":[{"delta":{"content":"未完成的旧回答"}}]}\n\n');
+          await sleep(mode.partial);
+          return res.end(); // 未发送 [DONE]
+        }
+        if (mode.disconnect) return res.destroy();
+        if ('reply' in mode) return json(res, 200, { choices: [{ message: { content: mode.reply } }] });
         const text = /"items"/.test(sys) ? annotateJson(user) : /连接测试/.test(sys) ? 'OK' : explainText(user);
         sseStart(res);
         for (const part of text.match(/[\s\S]{1,6}/g)) {

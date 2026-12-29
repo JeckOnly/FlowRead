@@ -1,3 +1,4 @@
+import { initApiOptions } from './lib/api-options.js';
 import {
   CHATGPT_EFFORTS, DEFAULTS, GLOSS_COLORS, PRESETS, LEVEL_MIN, LEVEL_MAX, getSettings, sliderToLevel, levelToSlider, normalizeWordList,
 } from './lib/settings.js';
@@ -409,7 +410,20 @@ $('exportLists').addEventListener('click', () => {
 
 // ---------------- 大模型 ----------------
 
+let chatgptPlanReady = false;
+function renderFallback() {
+  const available = S.aiProvider === 'apikey' && chatgptPlanReady && !!(S.chatgptModel || S.chatgptAnnotateModel);
+  $('apiFallbackRow').hidden = !available;
+  $('apiChatgptFallback').disabled = !available;
+  $('apiChatgptFallback').checked = available && S.apiChatgptFallback;
+  if (chatgptPlanReady) $('cgUsing').textContent = t(S.aiProvider === 'chatgpt' ? 'ai_using_plan' : 'api_plan_ready');
+}
+$('apiChatgptFallback').addEventListener('change', (e) => {
+  if (!e.target.disabled) save({ apiChatgptFallback: e.target.checked });
+});
+
 function renderProvider() {
+  renderFallback();
   for (const r of document.querySelectorAll('input[name=provider]')) r.checked = r.value === S.aiProvider;
   $('pcard-apikey').classList.toggle('active', S.aiProvider === 'apikey');
   $('pcard-chatgpt').classList.toggle('active', S.aiProvider === 'chatgpt');
@@ -420,65 +434,7 @@ for (const r of document.querySelectorAll('input[name=provider]')) {
 renderProvider();
 
 // A. API Key
-$('apiBase').value = S.apiBase;
-$('apiKey').value = S.apiKey;
-$('apiModel').value = S.apiModel;
-const apiOpts = () => ({ provider: 'apikey', apiBase: $('apiBase').value.trim(), apiKey: $('apiKey').value.trim(), model: $('apiModel').value.trim() });
-for (const id of ['apiBase', 'apiKey', 'apiModel']) {
-  $(id).addEventListener('change', () => {
-    const o = apiOpts();
-    save({ apiBase: o.apiBase || 'https://api.openai.com/v1', apiKey: o.apiKey, apiModel: o.model });
-  });
-}
-$('toggleKey').addEventListener('click', () => {
-  const show = $('apiKey').type === 'password';
-  $('apiKey').type = show ? 'text' : 'password';
-  $('toggleKey').textContent = show ? t('hide') : t('show');
-});
-// 自定义接口地址需要单独授权（必须在点击事件里同步发起请求）
-function requestApiAccess() {
-  let pattern;
-  try {
-    const u = new URL(apiOpts().apiBase);
-    if (!/^https?:$/.test(u.protocol)) return Promise.resolve(true);
-    pattern = `${u.protocol}//${u.hostname}/*`;
-  } catch {
-    return Promise.resolve(true); // 地址格式错误交给后台给出提示
-  }
-  return chrome.permissions.request({ origins: [pattern] }).then((ok) => {
-    if (!ok) setStatus($('apiStatus'), t('need_api_access', new URL(apiOpts().apiBase).host), 'err');
-    return ok;
-  }).catch(() => true);
-}
-
-$('fetchModels').addEventListener('click', async () => {
-  if (!(await requestApiAccess())) return;
-  setStatus($('apiStatus'), t('fetching_models'));
-  $('fetchModels').disabled = true;
-  try {
-    const models = await call('listModels', apiOpts());
-    $('apiModels').replaceChildren(...models.map((m) => new Option(m.name, m.id)));
-    setStatus($('apiStatus'), t('got_models', models.length), 'ok');
-    if (!$('apiModel').value && models[0]) { $('apiModel').value = models[0].id; $('apiModel').dispatchEvent(new Event('change')); }
-  } catch (e) {
-    setStatus($('apiStatus'), e.message, 'err');
-  } finally {
-    $('fetchModels').disabled = false;
-  }
-});
-$('testApi').addEventListener('click', async () => {
-  if (!(await requestApiAccess())) return;
-  setStatus($('apiStatus'), t('testing'));
-  $('testApi').disabled = true;
-  try {
-    const r = await call('testConnection', apiOpts());
-    setStatus($('apiStatus'), t('test_ok', r.ms, r.reply), 'ok');
-  } catch (e) {
-    setStatus($('apiStatus'), e.message, 'err');
-  } finally {
-    $('testApi').disabled = false;
-  }
-});
+const apiOptions = initApiOptions(S, save, call, setStatus);
 
 // B. ChatGPT
 const cgModels = [
@@ -507,6 +463,8 @@ function renderEffort({ select, effortKey, effort }) {
 }
 async function renderChatGPT() {
   const st = await call('chatgptStatus');
+  chatgptPlanReady = st.signedIn && st.planEnabled;
+  renderFallback();
   $('cgSignedOut').hidden = st.signedIn;
   $('cgSignedIn').hidden = !st.signedIn;
   $('cgLoginOther').hidden = !st.hasClient;
@@ -514,7 +472,7 @@ async function renderChatGPT() {
   $('cgError').hidden = !st.error;
   $('cgError').textContent = st.error;
   if (st.signedIn) {
-    $('cgUsing').textContent = st.planEnabled ? t('ai_using_plan') : t('ai_plan_not_granted');
+    if (!st.planEnabled) $('cgUsing').textContent = t('ai_plan_not_granted');
     $('cgUsing').className = st.planEnabled ? 'ok' : 'warn';
     $('cgAccount').textContent = [st.name, st.email].filter(Boolean).join(' · ');
   }
@@ -612,6 +570,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
   for (const [k, { newValue }] of Object.entries(changes)) if (k in S) S[k] = newValue ?? DEFAULTS[k];
   if ('chatgptAuth' in changes || 'chatgptLastError' in changes) renderChatGPT();
   if ('aiProvider' in changes) renderProvider();
+  if ('apiChatgptFallback' in changes || 'chatgptModel' in changes || 'chatgptAnnotateModel' in changes) renderFallback();
+  if (['apiProfiles', 'apiAnnotate', 'apiExplain', 'aiProvider', 'autoAI'].some((k) => k in changes)) apiOptions.render();
   const testedKeys = Object.keys(changes).filter((k) => k.startsWith(testedEffortPrefix));
   for (const k of testedKeys) testedEfforts[k] = changes[k].newValue;
   for (const row of cgModels) {

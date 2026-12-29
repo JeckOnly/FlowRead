@@ -1,3 +1,4 @@
+import { apiRoute } from './lib/api-profiles.js';
 import { PRESETS, getSettings, sliderToLevel, levelToSlider } from './lib/settings.js';
 import { initI18n, applyI18n, t, tNodes, presetName } from './lib/i18n.js';
 import { DEFAULT_MATCHES, matchesAny, originPattern } from './lib/sites.js';
@@ -94,13 +95,14 @@ async function renderAI() {
       dot.classList.add('warn');
       text.textContent = t('ai_signed_out');
     }
-  } else if (S.apiKey) {
-    dot.classList.add('ok');
-    text.textContent = t('ai_apikey', S.apiModel || t('ai_no_model'));
   } else {
-    text.textContent = t('ai_unconfigured');
+    const annotate = apiRoute(S, 'apiAnnotate')[0];
+    const explain = apiRoute(S, 'apiExplain')[0];
+    dot.classList.add(annotate ? 'ok' : 'warn');
+    text.textContent = !annotate && !explain ? t('ai_unconfigured') :
+      `${t('api_annotation')} · ${annotate?.model || t('ai_no_model')}\n${t('api_explanation')} · ${explain?.model || t('ai_no_model')}`;
   }
-  const configured = S.aiProvider === 'chatgpt' ? dot.classList.contains('ok') : !!S.apiKey;
+  const configured = dot.classList.contains('ok');
   $('autoAI').checked = S.autoAI;
   $('autoAI').disabled = !configured && !S.autoAI;
   $('autoRow').title = configured ? t('auto_title_on') : t('auto_title_off');

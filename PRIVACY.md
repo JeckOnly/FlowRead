@@ -1,6 +1,6 @@
 # FlowRead 隐私政策 / Privacy Policy
 
-最后更新：2026-10-14
+最后更新：2026-12-29
 
 FlowRead 是一个开源浏览器扩展（[源代码](https://github.com/JeckOnly/FlowRead)）。开发者**不运营任何服务器**，不收集、不接收、不出售任何用户数据，也没有统计、广告或追踪代码。
 
@@ -19,12 +19,12 @@ FlowRead 是一个开源浏览器扩展（[源代码](https://github.com/JeckOnl
 
 AI 功能默认不启用。只有在你配置了大模型，并主动点击「AI 语境解释」或开启「AI 优化注释」后，扩展才会把以下内容**直接**发给**你自己选择的服务**，中间不经过开发者：
 
-- 你点选或划选的词语，以及它所在的句子和前后各一句；
+- 你点选或划选的词语、它所在的句子和前后各一句，以及你设定的词汇水平；
 - 开启「AI 优化注释」时：当前阅读附近段落的文字、词典初筛出的候选生词，以及你设定的词汇水平。
 
-数据去向：
-- **API Key 方式**：发往你在设置里填写的接口地址，比如 OpenAI 或其他兼容服务；
-- **ChatGPT 登录方式**：发往 OpenAI（`api.openai.com`），计入你的 ChatGPT 套餐用量。
+使用 **API Key** 时，扩展按当前功能的列表请求你选中的接口。接口失败或限流时，扩展会按该功能的顺序尝试后续接口，同一段文字可能发送给多个已选服务商并分别计费。每个请求只携带目标配置的密钥。仅保存到配置库的接口不会收到网页文字。获取模型列表和测试连接只访问当前填写的接口，不附带网页文字。限流恢复时间保存在本机的 `chrome.storage.session` 中。
+
+使用 **ChatGPT 账号** 时，数据发往 OpenAI（`api.openai.com`），计入你的 ChatGPT 套餐用量。API Key 模式下，如果你主动开启 ChatGPT 回退，当前功能列表中的接口全部失败或限流后，相关文字也会发送给 OpenAI 并计入套餐用量。该选项默认关闭。
 
 这些数据的处理受相应服务商的隐私政策约束。
 
@@ -42,4 +42,4 @@ AI 功能默认不启用。只有在你配置了大模型，并主动点击「AI
 
 ---
 
-**English summary.** FlowRead has no backend and collects no data. Settings, word lists, your API key and OAuth tokens are stored only in `chrome.storage.local` on your device. Page text is processed locally with an offline dictionary. AI features are off by default. When you use them, the selected word with nearby sentences, or nearby paragraph text if "AI-optimized annotation" is on, is sent directly to the AI provider you configured: your OpenAI-compatible endpoint, or OpenAI when you sign in with ChatGPT. Choosing Japanese or Korean glosses downloads that gloss pack from GitHub (raw.githubusercontent.com); the request carries no personal data or browsing content. Nothing is sent to the developer. Nothing is sold or used for advertising or tracking.
+**English summary.** FlowRead has no backend and collects no data. Settings, word lists, API keys and OAuth tokens are stored only in `chrome.storage.local` on your device. Page text is processed locally with an offline dictionary. AI features are off by default. When you use them, the selected word with nearby sentences, or nearby paragraph text if "AI-optimized annotation" is on, is sent with your vocabulary level to the providers you select for that feature or to OpenAI when you use ChatGPT. A failure or rate limit may cause the same text to be sent to the next selected provider, which may charge separately. Each API key request uses only the destination profile’s key. If you enable ChatGPT fallback, the text may also be sent to OpenAI and count toward your ChatGPT plan after all selected endpoints fail or are rate limited. This option is off by default. Browsing text is never sent to unassigned profiles or included in connection tests or model listing requests. Choosing Japanese or Korean glosses downloads that gloss pack from GitHub (raw.githubusercontent.com); the request carries no personal data or browsing content. Nothing is sent to the developer. Nothing is sold or used for advertising or tracking.

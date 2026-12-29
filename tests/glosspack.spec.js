@@ -1,4 +1,4 @@
-import { test, expect, setStorage, getStorage, waitAnnotated, cardLocator, GOOD_KEY } from './helpers.js';
+import { test, expect, mockAPI, setStorage, getStorage, waitAnnotated, cardLocator } from './helpers.js';
 
 async function chooseGloss(opt, lang) {
   await opt.locator('#glossLanguage').selectOption(lang);
@@ -72,7 +72,7 @@ test.describe('日语 / 韩语释义包（按需从 GitHub 下载）', () => {
   });
 
   test('释义语言为日语时，AI 解释用日语输出（含日语栏目名）', async ({ context, mock, extId, sw }) => {
-    await setStorage(sw, { apiBase: `${mock.base}/v1`, apiKey: GOOD_KEY, apiModel: 'mock-chat-1' });
+    await setStorage(sw, mockAPI(mock));
     const opt = await context.newPage();
     await opt.goto(`chrome-extension://${extId}/options.html`);
     await chooseGloss(opt, 'ja');

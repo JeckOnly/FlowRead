@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { test, expect, setStorage, getStorage, waitRegistered, annotatedWords, cardLocator, GOOD_KEY } from './helpers.js';
+import { test, expect, mockAPI, setStorage, getStorage, waitRegistered, annotatedWords, cardLocator, GOOD_KEY } from './helpers.js';
 import { DEFAULT_MATCHES, patternToRegExp, matchesAny } from '../extension/lib/sites.js';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('../extension/manifest.json', import.meta.url), 'utf8'));
@@ -200,7 +200,7 @@ test.describe('网站权限', () => {
 
 test.describe('YouTube 字幕', () => {
   test('字幕里的生词被注释（浅色释义），点击出词卡且不触发播放器点击；字幕不做 AI 优化', async ({ context, mock, sw }) => {
-    await setStorage(sw, { apiBase: `${mock.base}/v1`, apiKey: GOOD_KEY, apiModel: 'mock-chat-1', autoAI: true });
+    await setStorage(sw, { ...mockAPI(mock), autoAI: true });
     const page = await context.newPage();
     await page.goto(mock.page('youtube-like.html'));
     await page.waitForSelector('#cw0 ik-a');

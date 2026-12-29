@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { test, expect, setStorage, waitAnnotated, cardLocator } from './helpers.js';
+import { test, expect, mockAPI, setStorage, waitAnnotated, cardLocator } from './helpers.js';
 
 const loc = (l) => JSON.parse(fs.readFileSync(new URL(`../extension/_locales/${l}/messages.json`, import.meta.url), 'utf8'));
 const zhCN = loc('zh_CN');
@@ -104,7 +104,7 @@ test.describe('界面多语言', () => {
   });
 
   test('繁体界面时，AI 提示词要求输出繁體中文', async ({ context, mock, sw }) => {
-    await setStorage(sw, { uiLanguage: 'zh_TW', apiBase: `${mock.base}/v1`, apiKey: 'sk-test-good', apiModel: 'mock-chat-1' });
+    await setStorage(sw, { uiLanguage: 'zh_TW', ...mockAPI(mock) });
     const page = await context.newPage();
     await page.goto(mock.page('article.html'));
     await waitAnnotated(page, '#p1');

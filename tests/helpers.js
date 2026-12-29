@@ -28,33 +28,44 @@ export const test = base.extend({
   context: async ({ mock, extraBrowserArgs }, use) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'inkling-pw-'));
     // BROWSER_PATH=… 可换成其他 Chromium 内核浏览器（如 Microsoft Edge）跑同一套测试
+    const localChrome = /^(Google Chrome|google-chrome(-stable)?|chrome(\.exe)?)$/i.test(path.basename(process.env.BROWSER_PATH || ''));
     const context = await chromium.launchPersistentContext(dir, {
       ...(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : { channel: 'chromium' }),
       headless: !process.env.HEADED,
       viewport: { width: 1200, height: 900 },
-      args: [
+      // 新版正式 Chrome 通过调试管道加载未打包扩展。只在每次测试的临时目录启用。
+      ignoreDefaultArgs: localChrome ? ['--disable-extensions'] : [],
+      args: localChrome ? [...new Set([...extraBrowserArgs, '--enable-unsafe-extension-debugging'])] : [
         ...extraBrowserArgs,
         `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`,
         // 品牌版浏览器默认禁用命令行加载扩展
         '--disable-features=DisableLoadExtensionCommandLineSwitch',
       ],
     });
-    let [sw] = context.serviceWorkers();
-    if (!sw) sw = await context.waitForEvent('serviceworker');
-    // 指向 mock 服务器的开发配置
-    // 测试页面在 127.0.0.1 上：它不在默认网站列表里，按"用户启用的网站"同样的路径动态注册 content script
-    await sw.evaluate(async (base) => {
-      await chrome.storage.local.set({
-        devConfig: { authBase: base, issuer: base, apiBase: `${base}/v1`, packBase: `${base}/glosspacks`, noWelcome: true, extraSites: ['http://127.0.0.1/*'] },
-        uiLanguage: 'zh_CN', // 测试浏览器是英文环境；默认固定简体，多语言另有专门测试
-      });
-    }, mock.base);
-    await waitRegistered(sw, true);
-    // 关掉首次安装打开的设置页
-    for (const p of context.pages()) if (p.url().includes('options.html')) await p.close();
-    await use(context);
-    await context.close();
-    fs.rmSync(dir, { recursive: true, force: true });
+    try {
+      if (localChrome) {
+        const session = await context.browser().newBrowserCDPSession();
+        await session.send('Extensions.loadUnpacked', { path: EXT });
+        await session.detach();
+      }
+      let [sw] = context.serviceWorkers();
+      if (!sw) sw = await context.waitForEvent('serviceworker');
+      // 指向 mock 服务器的开发配置
+      // 测试页面在 127.0.0.1 上：它不在默认网站列表里，按"用户启用的网站"同样的路径动态注册 content script
+      await sw.evaluate(async (base) => {
+        await chrome.storage.local.set({
+          devConfig: { authBase: base, issuer: base, apiBase: `${base}/v1`, packBase: `${base}/glosspacks`, noWelcome: true, extraSites: ['http://127.0.0.1/*'] },
+          uiLanguage: 'zh_CN', // 测试浏览器是英文环境；默认固定简体，多语言另有专门测试
+        });
+      }, mock.base);
+      await waitRegistered(sw, true);
+      // 关掉首次安装打开的设置页
+      for (const p of context.pages()) if (p.url().includes('options.html')) await p.close();
+      await use(context);
+    } finally {
+      await context.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   },
 
   sw: async ({ context }, use) => {
@@ -69,6 +80,14 @@ export const test = base.extend({
 });
 
 export { expect, GOOD_KEY };
+
+export function mockAPI(mock, model = 'mock-chat-1') {
+  return {
+    apiProfiles: [{ id: 'main', name: 'Mock', apiBase: mock.base + '/v1', apiKey: GOOD_KEY, model, limit: 2 }],
+    apiAnnotate: [{ id: 'main', thinking: 'default' }],
+    apiExplain: [{ id: 'main', thinking: 'default' }],
+  };
+}
 
 // 等待动态注册的 content script 出现 / 消失
 export async function waitRegistered(sw, present) {

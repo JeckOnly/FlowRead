@@ -100,7 +100,8 @@ code { font: 12px ui-monospace, Menlo, monospace; padding: 3px 6px; background: 
 .pcard-head { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .pcard-head input { margin: 0; flex: none; }
 .key-row, .model-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.key-row input, .model-row input { flex: 1 1 140px; }
+.key-row input, .model-row select { flex: 1 1 140px; }
+#apiModelCustom { margin-top: 8px; }
 .callout { background: var(--accent-soft); border-radius: 9px; padding: 10px; font-size: 13px; margin-top: 8px; }
 .signed { display: grid; gap: 12px; margin-top: 14px; }
 .signed .field { margin: 0; min-width: 0; }
@@ -147,4 +148,55 @@ code { font: 12px ui-monospace, Menlo, monospace; padding: 3px 6px; background: 
   #uiLanguage { max-width: 150px; }
   .tools { justify-content: space-between; width: 100%; }
   .color-row > .grow { flex-basis: 100%; }
+}
+
+/* API Key 配置库和两个独立的请求顺序 */
+#pcard-apikey { container-type: inline-size; }
+#apiFallbackRow { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px; }
+#apiFallbackRow label[for] { font-weight: 500; cursor: pointer; }
+#apiFallbackNote { margin-top: 5px; }
+.api-tabs { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; background: var(--chip); border-radius: 11px; margin: 16px 0; }
+.api-tabs button { padding: 7px 3px; border: none; border-radius: 8px; color: var(--muted); background: none; font-size: 13px; }
+.api-tabs [aria-selected=true] { color: var(--accent); background: var(--panel); font-weight: 600; box-shadow: 0 1px 4px #14204320; }
+.api-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.api-fields .field { margin: 0; }
+.api-concurrency, .api-add, .api-actions, .api-thinking, .api-row, .api-title { display: flex; align-items: center; gap: 8px; }
+.api-concurrency { font-size: 13px; flex-wrap: wrap; margin: 14px 0; }
+.api-concurrency input[type=number] { width: 68px; }
+#apiEditor .row { gap: 12px; }
+#apiStatus:not(:empty) { margin-top: 10px; overflow-wrap: anywhere; }
+#apiSaved .grow { flex-basis: 180px; }
+.api-add { justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
+#apiAdd { flex: 1 1 160px; }
+.api-list { display: grid; gap: 8px; margin: 14px 0; }
+.api-list:last-child { margin-bottom: 0; }
+.api-empty { border: 1px dashed var(--track); border-radius: 10px; text-align: center; padding: 22px 12px; font-size: 13px; }
+.api-row { border: 1px solid var(--line); border-radius: 11px; padding: 12px; gap: 10px; }
+#apiRoute .api-row:first-child { border-color: var(--track); }
+.api-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.api-title { flex-wrap: wrap; margin-bottom: 2px; font-size: 13px; }
+.api-title b { font-weight: 600; }
+.api-badge, .api-cooldown { font-size: 11px; padding: 1px 6px; border-radius: 5px; background: var(--chip); color: var(--muted); }
+.api-row:first-child .api-badge { color: var(--accent); background: var(--accent-soft); }
+.api-cooldown { color: var(--warn); }
+.api-actions { gap: 5px; }
+.api-actions .btn { padding: 6px 10px; }
+.api-actions .api-delete { color: var(--err); background: none; }
+.api-thinking { font-size: 12px; color: var(--muted); gap: 5px; margin-right: 5px; }
+.api-thinking select { color: var(--fg); width: auto; padding: 6px; font-size: 12px; }
+.api-grip { cursor: grab; touch-action: none; user-select: none; color: var(--muted); font-size: 20px; padding: 4px; }
+.dragging { background: var(--accent-soft); user-select: none; }
+.dragging .api-grip { cursor: grabbing; }
+.insert-before { box-shadow: 0 -3px var(--accent); }
+.insert-after { box-shadow: 0 3px var(--accent); }
+@container (max-width: 540px) {
+  .api-row { flex-wrap: wrap; }
+  .api-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .api-thinking { margin-right: auto; }
+}
+@container (max-width: 380px) {
+  .api-fields { grid-template-columns: minmax(0, 1fr); }
+  .api-row { padding: 10px; }
+  .api-tabs button { font-size: 12px; overflow-wrap: anywhere; }
+  .api-actions .btn { padding-inline: 8px; }
 }

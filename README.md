@@ -42,10 +42,10 @@ python3 -I tools/build_gloss_pack.py ko /tmp/wikt/kaikki.org-dictionary-Korean.j
 
 ## 支持的网站与权限
 
-默认只在指定的英文新闻和视频网站上运行，列表见 [extension/lib/sites.js](extension/lib/sites.js)：CNN、NBC News、CNBC、Reuters、BBC、Google 新闻、WSJ、YouTube、NYT、Guardian、AP、Bloomberg 等，共 28 个站点。这个列表与 `manifest.json` 的 `content_scripts.matches` 和 `host_permissions` 一致，测试会校验三者没有分叉。安装时不申请 `<all_urls>`。另有两种情况通过 `optional_host_permissions` 按单个网站授权：
+默认只在指定的英文新闻和视频网站上运行，列表见 [extension/lib/sites.js](extension/lib/sites.js)：CNN、NBC News、CNBC、Reuters、BBC、Google 新闻、WSJ、YouTube、NYT、Guardian、AP、Bloomberg 等，共 28 个站点。这个列表与 `manifest.json` 的 `content_scripts.matches` 和 `host_permissions` 一致，测试会校验三者没有分叉。安装时不申请 `<all_urls>`。扩展通过 `optional_host_permissions` 按需申请以下权限。
 - **所有网站**：在工具栏弹窗或设置页「支持的网站」点「在所有网站启用」，Chrome 询问一次后，后台用 `chrome.scripting.registerContentScripts` 注册覆盖 `http(s)://*/*` 的内容脚本（排除已由 manifest 注入的默认网站），并立即注入当前标签页。设置页里关掉开关会注销脚本并撤销授权。
 - **单个网站**：点击工具栏图标时，扩展用 `activeTab` 临时读取当前网页的地址。点「只在此网站启用」后，浏览器只为该网站请求授权。已启用的网站可在设置页「支持的网站」里移除。
-- **自定义 API 地址**：在设置页点「获取模型列表 / 测试连接」时申请。没授权就直接调用的话，会给出明确的中文提示。
+- **自定义 API 地址**：在设置页保存配置、获取模型列表或测试连接时申请。没授权就直接调用的话，会给出明确的中文提示。
 
 YouTube：页面文字和视频字幕都会注释。字幕用浅色释义，不做 AI 优化，点击字幕里的词不会触发播放器。被 `-webkit-line-clamp` 截断行数的标题（YouTube 侧栏、Google 新闻卡片等）只加下划线、不加释义，以免撑高行距把末行挤掉。
 
@@ -58,7 +58,10 @@ extension/            ← 扩展本体（加载这个目录）
   lib/
     settings.js       默认值、档位、滑杆刻度（options / popup / background 共用）
     dict.js           离线词典懒加载为 Map、词形还原、示例词、40 词小测
-    ai.js             提示词、语境解释、段落自动注释（并发 2 + IndexedDB 缓存）
+    ai.js             提示词、语境解释、段落注释、失败切换与 IndexedDB 缓存
+    api-profiles.js   API Key 预设、模型思考参数与功能列表
+    api-options.js    配置库编辑器、功能页签与拖动排序
+    api-queue.js      跨页面并发、优先级与单接口限流
     openai-compat.js  A. API Key：OpenAI 兼容 Chat Completions（SSE）
     chatgpt.js        B. Sign in with ChatGPT：PKCE、JWKS 验签、串行刷新、撤销、Responses API
     sse.js            SSE 解析与错误对象
@@ -102,9 +105,33 @@ node tools/smoke-real-sites.js /tmp/out   # 真实站点检查，输出截图和
 
 可覆盖的开发配置（写到 `storage.local` 的 `devConfig`）：`authBase`、`issuer`、`apiBase`、`resource`、`port`（回调端口，默认 14551），以及单独的 `authorizeUrl` / `tokenUrl` / `jwksUrl` / `discoveryUrl`。
 
+## API Key 模式下配置多个模型
+
+1. 在「设置 → 大模型 → 使用 API Key」打开「配置库」。选择预设或自定义 OpenAI 兼容接口，填写基础地址、API Key、模型和并发上限。基础地址请省略 `/chat/completions`，建议使用 HTTPS。点击「获取模型列表」后，从「模型」下拉菜单中选择。若接口不提供列表或没有所需模型，可选择「手动输入模型 ID」。测试连接只请求当前编辑的接口，点击「保存」才写入本机。
+2. 分别在「AI 注释」和「AI 解释」中添加配置。拖动左侧手柄或按上下箭头调整顺序，第一项是首选。移除列表项仅影响当前功能。编辑共享配置会影响使用它的两个列表。旧版单接口设置不会导入或参与请求。
+3. 在支持的模型旁选择思考模式。两份列表分别保存，适合让注释关闭思考、让解释开启思考。「模型默认」省略思考参数。自定义地址和未识别的模型使用服务商默认值。
+4. 想自动优化页面注释时，再打开「AI 优化注释」。只调整解释列表时，已打开网页的注释保持不变。
+
+| 预设 | 模型 ID | 思考参数 |
+| --- | --- | --- |
+| [智谱](https://docs.bigmodel.cn/cn/guide/capabilities/thinking-mode) | `glm-4.7-flash` | `thinking.type` |
+| [豆包](https://docs.volcengine.com/docs/ark/deep-thinking?lang=zh) | `doubao-seed-2-0-mini-260428` | `thinking.type` |
+| [DeepSeek](https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/) | `deepseek-flash` | `thinking.type` |
+| [硅基流动](https://docs.siliconflow.cn/docs/api/chat-completions-post) | `Qwen/Qwen3.5-4B` | `enable_thinking`，具体版本的开关效果尚未实测 |
+
+每个配置的**并发上限**为 1–16，同一配置在所有标签页和两个功能间共享。满额时排队，手动解释排在等待中的注释前面，已开始的请求继续执行。收到 HTTP 429 后仅暂停该配置，优先采用 `Retry-After`，否则从 15 秒开始逐次翻倍，最长 240 秒。冷却结束后，新请求恢复原顺序。
+
+遇到网络故障、超时、接口错误、空回复、流中断或无效注释时，扩展会**按顺序切换**，每次请求每项最多尝试一次。备用接口满额时也排队。同一段文字可能发送给多个已选服务商并分别计费。解释中途切换会清空旧回答，关闭词卡会取消请求。如果全部失败，页面保留词典注释，词卡允许重试。
+
+### 用 ChatGPT 账号作为最后的备用
+
+登录 ChatGPT 并授权套餐用量、选好模型后，重新勾选「使用 API Key」。在 API Key 卡片底部打开「API Key 接口全部失败时，使用 ChatGPT 账号」。开关默认关闭，退出账号后会重置。
+
+开启后，只有当前功能列表中的接口全部失败或限流时，才会把相关文字发送给 OpenAI，消耗 ChatGPT 套餐用量。注释和解释沿用各自在 ChatGPT 区域配置的模型和思考等级。接下来的请求仍从 API Key 列表开始。列表为空、并发排队、主动取消或测试连接时均不会触发回退。直接选择「使用 ChatGPT 账号」时，此开关不生效。
+
 ## 选择 ChatGPT 模型和思考等级
 
-在「设置 → AI 模型 → 使用 ChatGPT 账号」完成授权后，可以给「AI 语境解释」和「AI 优化注释」分别选择模型和思考等级。即使用同一个模型，也可以给词卡选择「高」，给批量注释选择「低」。每行的「测试连接」都会使用该行的设置。选择后自动保存。API Key 模式保持原样。
+在「设置 → AI 模型 → 使用 ChatGPT 账号」完成授权后，可以给「AI 语境解释」和「AI 优化注释」分别选择模型和思考等级。即使用同一个模型，也可以给词卡选择「高」，给批量注释选择「低」。每行的「测试连接」都会使用该行的设置。选择后自动保存。
 
 「模型默认」会省略 `reasoning.effort`。所有模型都可手动选择「即时」「最低」「低」「中」「高」「超高」「最高」，其中「即时」会显式发送 `none`。切换模型或刷新列表会保留已选档位。
 
@@ -124,7 +151,7 @@ node tools/smoke-real-sites.js /tmp/out   # 真实站点检查，输出截图和
    - **补充**：熟词僻义（`kind: sense`，如 markets *brace* for → 准备应对）和短语动词、习语（`kind: phrase`，如 rule out、in the wake of），短语整体注释；
 4. 词卡显示「语境义」、CEFR 等级（A1–C2）和类型（生词 / 熟词僻义 / 短语）。点开已有语境义的短语不会再自动请求；「我认识这个短语」会把短语加入熟词本。
 
-规则：生词本里的词总会注释，即使模型没有选中；熟词本里的词和短语永不注释。模型返回的条目必须在原段落里原样出现，否则丢弃；同一表达重复返回时，保留更具体的类型。结果按「接入方式 + 注释模型 + 注释思考等级（仅 ChatGPT 显式设置时）+ 释义语言 + 词汇量档位（每 500 词一档）+ 段落原文」缓存在 IndexedDB。候选生词仅在未命中缓存时随段落发给模型，列表变化不影响缓存命中。关闭开关后回到纯词典注释。词卡里「AI 语境解释」的提示词也会带上读者水平。
+规则：生词本里的词总会注释，即使模型没有选中；熟词本里的词和短语永不注释。模型返回的条目必须在原段落里原样出现，否则丢弃；同一表达重复返回时，保留更具体的类型。结果按「接入方式 + 实际返回结果的接口配置及地址 + 注释模型 + 思考设置 + 释义语言 + 词汇量档位（每 500 词一档）+ 段落原文」缓存在 IndexedDB。候选生词仅在未命中缓存时随段落发给模型，列表变化不影响缓存命中。关闭开关后回到纯词典注释。词卡里「AI 语境解释」的提示词也会带上读者水平。
 
 ## 注释样式
 
@@ -166,7 +193,7 @@ node tools/smoke-real-sites.js /tmp/out   # 真实站点检查，输出截图和
   - 退出登录后不再发送 `id_token_hint`（只发 `login_hint`）；令牌失效后重新登录时，会带上 `id_token_hint`；
   - 对 503 类错误（`usage_unavailable` / `user_unavailable`）有限次退避重试。
 - 推理返回 401 时，先强制刷新一次令牌再重试；仍然 401（含 `subscription_sharing_invalid_user`）才清除令牌、要求重新登录。官方文档要求"确认失效后才要求重新登录"，这样做兼顾了两边。
-- 用量超限后，AI 优化注释暂停 15 分钟；手动点「AI 语境解释」不受影响。
+- ChatGPT 账号模式用量超限后，AI 优化注释暂停 15 分钟；手动点「AI 语境解释」不受影响。
 
 ## 已知限制
 
@@ -190,9 +217,10 @@ node store/make-assets.mjs      # 重新生成商店截图与宣传图（store/a
 - Chrome 应用商店：[store/listing.md](store/listing.md)
 - Microsoft Edge Add-ons：[store/edge-listing.md](store/edge-listing.md)，用同一个 zip，另需 300×300 徽标 `store/assets/edge-logo-300.png`
 
-在其他 Chromium 内核浏览器上跑整套测试（例如 Edge）：
+在本机 Chrome 或 Edge 上运行测试时，用 `BROWSER_PATH` 指定浏览器。每项测试都使用独立的临时用户目录。正式版 Chrome 通过调试管道加载本地扩展。
 
 ```bash
+BROWSER_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node node_modules/@playwright/test/cli.js test
 BROWSER_PATH="/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" npm test
 ```
 

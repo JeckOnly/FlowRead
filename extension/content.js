@@ -8,7 +8,7 @@
 
   const DEFAULTS = {
     enabled: true, disabledSites: [], level: 4500, displayMode: 'ruby',
-    knownWords: [], learningWords: [], autoAI: false, aiProvider: 'apikey',
+    knownWords: [], learningWords: [], autoAI: false, aiProvider: 'apikey', apiAnnotateVersion: '',
     chatgptModel: '', chatgptAnnotateModel: '', chatgptAnnotateEffort: '',
     showPhonetic: false, autoSpeak: false, speechVoice: '', speechRate: 0.9, glossColor: '#000000',
     glossScale: 100, glossOpacity: null, underlineColor: '',
@@ -626,7 +626,8 @@
     } catch (e) {
       if (pending !== aiPending) return;
       mutate(() => blocks.forEach((b) => b.removeAttribute('data-ik-ai')));
-      if (e.needLogin || e.code) aiStopped = true;
+      // ChatGPT 作为最后的备用时，账号失效不能阻止后续段落继续尝试 API Key。
+      if (S.aiProvider === 'chatgpt' ? e.needLogin || e.code : ['no_api_key', 'no_model'].includes(e.code)) aiStopped = true;
     } finally {
       for (const b of blocks) pending.delete(b);
     }
@@ -866,6 +867,7 @@
     box.innerHTML = '<span class="out cursor"></span>';
     const out = box.querySelector('.out');
     btn.disabled = true;
+    box.dataset.state = 'loading';
     btn.textContent = t('ai_explaining');
     if (port) { try { port.disconnect(); } catch { /* */ } }
     try {
@@ -877,7 +879,12 @@
     const myPort = port;
     myPort.onMessage.addListener((m) => {
       if (port !== myPort) return;
-      if (m.type === 'delta') {
+      if (m.type === 'switch') {
+        out.textContent = '';
+        btn.textContent = t('api_switching');
+        refitCard();
+      } else if (m.type === 'delta') {
+        if (!out.textContent) btn.textContent = t('ai_explaining');
         out.textContent += m.text;
         if (!refitRaf) refitRaf = requestAnimationFrame(refitCard);
       } else if (m.type === 'done') {
@@ -892,7 +899,16 @@
         refitCard();
       }
     });
-    myPort.onDisconnect.addListener(() => { if (port === myPort) port = null; });
+    myPort.onDisconnect.addListener(() => {
+      if (port !== myPort) return;
+      port = null;
+      if (box.dataset.state === 'loading') {
+        btn.disabled = false;
+        btn.textContent = t('ai_explain');
+        showAIError(box, { message: t('api_incomplete') }, out.textContent);
+        refitCard();
+      }
+    });
     myPort.postMessage({ text: current.text, context: current.context, sentence: current.sentence });
   }
 
@@ -1109,8 +1125,10 @@
     const prevAuto = S.autoAI;
     const prevModel = S.chatgptAnnotateModel || S.chatgptModel;
     applySettings(raw);
-    const modelChanged = S.autoAI && S.aiProvider === 'chatgpt' &&
-      (prevModel !== (S.chatgptAnnotateModel || S.chatgptModel) || keys.includes('chatgptAnnotateEffort'));
+    const modelChanged = S.autoAI && (keys.includes('aiProvider') ||
+      (S.aiProvider === 'chatgpt'
+        ? prevModel !== (S.chatgptAnnotateModel || S.chatgptModel) || keys.includes('chatgptAnnotateEffort')
+        : keys.includes('apiAnnotateVersion')));
     if (modelChanged || keys.includes('level') || (prevAuto && !S.autoAI)) resetAI();
     const want = shouldBeActive();
     if (!want) { stop(); return; }

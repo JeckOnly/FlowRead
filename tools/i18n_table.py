@@ -212,7 +212,7 @@ T = {
     'logout': ('退出登录', '登出', 'Sign out'),
     'need_api_access': ('需要允许访问 {0} 才能使用这个接口地址', '需要允許存取 {0} 才能使用這個介面網址', 'Allow access to {0} to use this base URL'),
     'fetching_models': ('正在获取模型列表…', '正在取得模型清單…', 'Fetching models…'),
-    'got_models': ('获取到 {0} 个模型，可在「模型」输入框中选择。', '取得 {0} 個模型，可在「模型」欄位中選擇。', 'Found {0} models. Pick one in the Model field.'),
+    'got_models': ('获取到 {0} 个模型，请在「模型」下拉菜单中选择。', '取得 {0} 個模型，請在「模型」下拉選單中選擇。', 'Found {0} models. Choose one from the Model dropdown.'),
     'testing': ('正在测试…', '正在測試…', 'Testing…'),
     'test_ok': ('连接成功（{0} ms），模型回复：{1}', '連線成功（{0} ms），模型回覆：{1}', 'Connected ({0} ms). Model replied: {1}'),
     'last_login': ('上次登录：{0}', '上次登入：{0}', 'Last signed in as {0}'),
@@ -501,7 +501,7 @@ JA = {
     'logout': 'サインアウト',
     'need_api_access': 'このベース URL を使うには {0} へのアクセスを許可してください',
     'fetching_models': 'モデル一覧を取得中…',
-    'got_models': '{0} 個のモデルが見つかりました。「モデル」欄で選択してください。',
+    'got_models': '{0} 個のモデルが見つかりました。「モデル」のプルダウンから選択してください。',
     'testing': 'テスト中…',
     'test_ok': '接続成功（{0} ms）。モデルの返答：{1}',
     'last_login': '前回のサインイン：{0}',
@@ -783,7 +783,7 @@ KO = {
     'logout': '로그아웃',
     'need_api_access': '이 기본 URL을 사용하려면 {0} 접근을 허용하세요',
     'fetching_models': '모델 목록을 가져오는 중…',
-    'got_models': '모델 {0}개를 찾았습니다. 「모델」 칸에서 선택하세요.',
+    'got_models': '모델 {0}개를 찾았습니다. 모델 드롭다운에서 선택하세요.',
     'testing': '테스트 중…',
     'test_ok': '연결 성공 ({0} ms). 모델 응답: {1}',
     'last_login': '마지막 로그인: {0}',
@@ -874,6 +874,50 @@ KO = {
     'no_model': '모델을 선택하지 않았습니다. 설정에서 모델 이름을 입력하세요.',
     'empty_reply': '모델이 아무것도 반환하지 않았습니다',
 }
+
+# 多接口配置
+for key, (cn, tw, en, ja, ko) in {
+    'api_annotation': ('AI 注释', 'AI 註釋', 'AI glosses', 'AI 注釈', 'AI 주석'),
+    'api_explanation': ('AI 解释', 'AI 解釋', 'AI explanations', 'AI 解説', 'AI 설명'),
+    'api_library': ('配置库', '設定庫', 'Library', '設定一覧', '설정 목록'),
+    'api_no_route': ('请从配置库为{0}添加模型', '請從設定庫為{0}新增模型', 'Add a model from the library for {0}.', '設定一覧から{0}のモデルを追加してください。', '설정 목록에서 {0} 모델을 추가하세요.'),
+    'api_fallback': ('API Key 接口全部失败时，使用 ChatGPT 账号', 'API Key 介面全部失敗時，使用 ChatGPT 帳號', 'Use ChatGPT if all API key endpoints fail', 'すべての API キー接続先で失敗した場合に ChatGPT を使う', '모든 API 키 요청이 실패하면 ChatGPT 계정 사용'),
+    'api_fallback_note': ('回退时，AI 注释和 AI 解释分别使用下方的模型与思考等级。相关文字会发送给 OpenAI，并消耗 ChatGPT 套餐用量。', '切換時，AI 註釋和 AI 解釋分別使用下方的模型與思考等級。相關文字會傳送給 OpenAI，並消耗 ChatGPT 方案用量。', 'Each feature uses its own ChatGPT model and reasoning level below. Fallback sends the text to OpenAI and counts toward your ChatGPT plan.', '切り替え時は、注釈と解説にそれぞれ下のモデルと思考レベルを使います。対象の文章は OpenAI に送信され、ChatGPT プランの利用枠を消費します。', '전환 시 주석과 설명은 아래에서 각각 설정한 모델과 사고 수준을 사용합니다. 해당 텍스트가 OpenAI로 전송되며 ChatGPT 요금제 사용량에 포함됩니다.'),
+    'api_plan_ready': ('已授权使用 ChatGPT 套餐', '已授權使用 ChatGPT 方案', 'ChatGPT plan authorized', 'ChatGPT プランの利用を許可済み', 'ChatGPT 요금제 사용 승인됨'),
+    'api_switching': ('正在切换模型，重新生成…', '正在切換模型，重新產生…', 'Switching models and starting over…', 'モデルを切り替えて再生成中…', '모델을 전환하여 다시 생성 중…'),
+    'api_timeout': ('模型响应超时，请重试', '模型回應逾時，請重試', 'The model timed out. Try again.', 'タイムアウトしました。再試行してください。', '응답 시간이 초과되었습니다. 다시 시도하세요.'),
+    'api_incomplete': ('模型回复中断或格式有误，请重试', '模型回覆中斷或格式有誤，請重試', 'Incomplete or invalid response. Try again.', '応答が不完全か形式が無効です。再試行してください。', '응답이 끊겼거나 형식이 잘못되었습니다. 다시 시도하세요.'),
+    'api_order_hint': ('拖动左侧手柄调整顺序。首选接口并发已满时排队，失败或限流时按顺序切换。', '拖動左側把手調整順序。首選介面已滿時排隊，失敗或限流時依序切換。', 'Drag to reorder. Requests wait for a free slot and switch only on failure or rate limits.', '左のハンドルで並べ替えます。混雑時は順番を待ち、失敗時や制限時に次へ切り替えます。', '왼쪽 손잡이로 순서를 바꾸세요. 동시 요청 한도에 도달하면 대기하고 실패나 요청 제한 시 다음 모델로 전환합니다.'),
+    'api_disclosure': ('切换时，同一段内容可能发给多个已选服务商，并分别计费。', '切換時，同一段內容可能傳給多個已選服務商，並分別計費。', 'On failover, multiple selected providers may receive the same text and charge separately.', '切り替え時に同じ文章が選択した複数の提供元に送られ、個別に課金される場合があります。', '전환 시 같은 내용이 선택한 여러 제공업체로 전송되고 각각 요금이 부과될 수 있습니다.'),
+    'api_library_hint': ('保存后，在 AI 注释或 AI 解释页签中添加模型。', '儲存後，在 AI 註釋或 AI 解釋分頁中新增模型。', 'After saving, add models in AI glosses or AI explanations.', '保存後、AI 注釈または AI 解説のタブでモデルを追加します。', '저장한 후 AI 주석이나 AI 설명 탭에서 모델을 추가하세요.'),
+    'api_manage': ('管理配置库', '管理設定庫', 'Manage library', '設定を管理', '설정 관리'),
+    'api_add': ('从配置库添加模型', '從設定庫新增模型', 'Add a model from the library', '一覧からモデルを追加', '목록에서 모델 추가'),
+    'api_new': ('新增配置', '新增設定', 'New profile', '設定を追加', '설정 추가'),
+    'api_edit': ('编辑', '編輯', 'Edit', '編集', '편집'),
+    'api_delete': ('删除', '刪除', 'Delete', '削除', '삭제'),
+    'api_delete_confirm': ('删除「{0}」及其 API Key？', '刪除「{0}」及其 API Key？', 'Delete “{0}” and its API key?', '「{0}」とその API キーを削除しますか？', '“{0}” 설정과 API 키를 삭제할까요?'),
+    'api_affected': ('更改将同时影响 {0}', '變更將同時影響 {0}', 'This change affects {0}.', '変更は {0} に反映されます。', '이 변경 사항은 {0}에 적용됩니다.'),
+    'api_preset': ('服务商预设', '服務商預設', 'Provider preset', '提供元のプリセット', '제공업체 프리셋'),
+    'api_manual_model': ('手动输入模型 ID', '手動輸入模型 ID', 'Enter model ID manually', 'モデル ID を手入力', '모델 ID 직접 입력'),
+    'api_unlisted_model': ('{0}（列表外）', '{0}（清單外）', '{0} (not listed)', '{0}（一覧外）', '{0} (목록에 없음)'),
+    'api_empty_models': ('接口未返回模型，可选择「手动输入模型 ID」。', '介面未傳回模型，可選擇「手動輸入模型 ID」。', 'No models returned. Choose “Enter model ID manually”.', 'モデルが見つかりません。「モデル ID を手入力」を選択できます。', '반환된 모델이 없습니다. 모델 ID 직접 입력을 선택하세요.'),
+    'api_name': ('配置名称（可选）', '設定名稱（選填）', 'Profile name (optional)', '設定名（任意）', '설정 이름 (선택)'),
+    'api_limit': ('并发上限', '並行上限', 'Concurrency', '同時リクエスト数', '동시 요청 수'),
+    'api_shared_limit': ('1–16，所有页面的注释和解释共享', '1–16，所有頁面的註釋和解釋共用', '1–16, shared by both features across all tabs', '1～16、全タブの注釈と解説で共有', '1~16, 모든 탭의 주석과 설명에서 공유'),
+    'api_primary': ('首选', '首選', 'Primary', '優先', '기본'),
+    'api_backup': ('备用 {0}', '備用 {0}', 'Backup {0}', '予備 {0}', '예비 {0}'),
+    'api_thinking': ('思考', '思考', 'Thinking', '思考', '사고'),
+    'api_off': ('关闭', '關閉', 'Off', 'オフ', '끄기'),
+    'api_on': ('开启', '開啟', 'On', 'オン', '켜기'),
+    'api_up': ('上移 {0}', '上移 {0}', 'Move {0} up', '{0} を上へ', '{0} 위로'),
+    'api_down': ('下移 {0}', '下移 {0}', 'Move {0} down', '{0} を下へ', '{0} 아래로'),
+    'api_drag': ('拖动排序', '拖動排序', 'Drag to reorder', 'ドラッグして並べ替え', '드래그하여 정렬'),
+    'api_limited': ('限流中 · {0} 秒', '限流中 · {0} 秒', 'Rate limited · {0}s', '制限中 · {0}秒', '요청 제한 · {0}초'),
+    'api_conflict': ('配置已在其他窗口更改，请取消后重新编辑。', '設定已在其他視窗變更，請取消後重新編輯。', 'This profile changed elsewhere. Cancel and reopen it.', '他の画面で変更されました。キャンセルして開き直してください。', '다른 창에서 설정이 변경되었습니다. 취소한 후 다시 여세요.'),
+}.items():
+    T[key] = (cn, tw, en)
+    JA[key] = ja
+    KO[key] = ko
 
 LOCALES = ('zh_CN', 'zh_TW', 'en', 'ja', 'ko')
 

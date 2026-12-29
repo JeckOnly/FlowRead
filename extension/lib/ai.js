@@ -1,9 +1,11 @@
-// 大模型统一入口：语境解释（流式）与段落级注释优化（释义 + 分级，JSON，并发 2，带缓存）
+// 大模型统一入口：语境解释（流式）与段落级注释优化（释义 + 分级，JSON，带缓存）
 
 import { t, locale } from './i18n.js';
 
 import { getSettings, PRESETS } from './settings.js';
 import { AIError } from './sse.js';
+import { apiRoute } from './api-profiles.js';
+import { scheduled, updateQueues } from './api-queue.js';
 import * as compat from './openai-compat.js';
 import * as chatgpt from './chatgpt.js';
 
@@ -61,23 +63,82 @@ function explainInput({ text, context }) {
   return `词语：${text}\n上下文：${context || '（无）'}`;
 }
 
-function run(s, { model, effort, system, user, onDelta, signal, temperature }) {
-  if (s.aiProvider === 'chatgpt') {
-    return chatgpt.respond({ model, effort, instructions: system, input: user, onDelta, signal });
+// 配置变更后，已排队的旧请求也不能再将正文发给被移除的接口。
+const pending = new Set();
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  for (const job of pending) {
+    const { route, key, controller } = job;
+    if (changes.apiChatgptFallback && !changes.apiChatgptFallback.newValue) {
+      job.allowFallback = false;
+      if (job.usingFallback) controller.abort();
+    }
+    const profiles = changes.apiProfiles?.newValue;
+    const replaced = changes.apiProfiles && route.some((p) => !profiles?.some((n) =>
+      p.id === n.id && p.apiBase === n.apiBase && p.apiKey === n.apiKey && p.model === n.model));
+    if (changes.aiProvider || changes[key] || replaced ||
+        (key === 'apiAnnotate' && (changes.autoAI || changes.level || changes.glossLanguage))) controller.abort();
   }
-  return compat.chat({ apiBase: s.apiBase, apiKey: s.apiKey, model, system, user, onDelta, signal, temperature });
+  if (changes.apiProfiles) updateQueues(changes.apiProfiles);
+});
+
+async function runAI(s, key, attempt, viaChatGPT, { signal, onSwitch } = {}) {
+  if (s.aiProvider === 'chatgpt') return viaChatGPT(signal);
+
+  const route = apiRoute(s, key);
+  if (!route.length) {
+    if (!s.apiProfiles.length) throw new AIError(t('no_api_key'), { code: 'no_api_key' });
+    throw new AIError(t('api_no_route', t(key === 'apiAnnotate' ? 'api_annotation' : 'api_explanation')), { code: 'no_model' });
+  }
+  const controller = new AbortController();
+  const accountModel = key === 'apiAnnotate' ? s.chatgptAnnotateModel || s.chatgptModel : s.chatgptModel;
+  const allowFallback = s.aiProvider === 'apikey' && s.apiChatgptFallback === true && !!accountModel;
+  const job = { route, key, controller, allowFallback, usingFallback: false };
+  const cancel = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
+  pending.add(job);
+  let failure;
+  try {
+    for (const p of route) {
+      cancel.throwIfAborted();
+      if (failure) onSwitch?.();
+      try {
+        const request = (opts) => scheduled(p, key === 'apiExplain', cancel,
+          () => compat.chat({ ...p, ...opts, signal: cancel }));
+        return await attempt(p, request);
+      } catch (err) {
+        cancel.throwIfAborted();
+        failure = err;
+      }
+    }
+    // 列表非空且已逐项失败。等候期间可能退出账号、关闭开关或取消词卡。
+    if (job.allowFallback) {
+      const account = await chatgpt.status();
+      cancel.throwIfAborted();
+      if (job.allowFallback && account.signedIn && account.planEnabled) {
+        job.usingFallback = true;
+        onSwitch?.();
+        return await viaChatGPT(cancel);
+      }
+    }
+    throw failure;
+  } finally {
+    pending.delete(job);
+  }
 }
 
-export async function explain(req, onDelta, signal) {
+export async function explain(req, onDelta, signal, onSwitch) {
   const s = await getSettings();
-  const model = s.aiProvider === 'chatgpt' ? s.chatgptModel : s.apiModel;
-  return run(s, {
-    model, effort: s.chatgptExplainEffort, system: fillPrompt(EXPLAIN_PROMPT, s.level, s.glossLanguage),
-    user: explainInput(req), onDelta, signal,
-  });
+  const system = fillPrompt(EXPLAIN_PROMPT, s.level, s.glossLanguage);
+  const user = explainInput(req);
+  return runAI(s, 'apiExplain',
+    (_, request) => request({ system, user, onDelta }),
+    (cancel) => chatgpt.respond({
+      model: s.chatgptModel, effort: s.chatgptExplainEffort, instructions: system, input: user, onDelta, signal: cancel,
+    }),
+    { signal, onSwitch });
 }
 
-// ---------- 并发限制 ----------
+// ---------- ChatGPT 注释并发限制 ----------
 
 const MAX_CONCURRENT = 2;
 let active = 0;
@@ -141,7 +202,11 @@ function parseJson(text) {
   const s = text.replace(/```(?:json)?/gi, '');
   const a = s.indexOf('{'), b = s.lastIndexOf('}');
   if (a < 0 || b <= a) throw new AIError(t('no_json'));
-  return JSON.parse(s.slice(a, b + 1));
+  try {
+    const result = JSON.parse(s.slice(a, b + 1));
+    if (Array.isArray(result?.items)) return result;
+  } catch { /* 统一返回本地化错误 */ }
+  throw new AIError(t('no_json'));
 }
 
 const KINDS = new Set(['word', 'sense', 'phrase']);
@@ -149,11 +214,14 @@ const KINDS = new Set(['word', 'sense', 'phrase']);
 // 校验模型输出：文本必须真的出现在对应段落里
 function cleanItems(raw, paras) {
   const out = paras.map(() => []);
-  for (const it of Array.isArray(raw?.items) ? raw.items : []) {
-    const p = Number(it?.p) - 1;
-    const text = String(it?.text || '').trim();
-    const gloss = String(it?.gloss || '').trim().replace(/[。.]$/, '');
-    if (!(p >= 0 && p < paras.length) || !text || !gloss || text.length > 60) continue;
+  let valid = raw.items.length === 0;
+  for (const it of raw.items) {
+    if (typeof it?.text !== 'string' || typeof it.gloss !== 'string') continue;
+    const p = Number(it.p) - 1;
+    const text = it.text.trim();
+    const gloss = it.gloss.trim().replace(/[。.]$/, '');
+    if (!Number.isInteger(p) || p < 0 || p >= paras.length || !text || !gloss || text.length > 60) continue;
+    valid = true;
     if (!/[A-Za-z]/.test(text) || !paras[p].text.toLowerCase().includes(text.toLowerCase())) continue;
     const level = String(it.level || '').toUpperCase();
     const item = {
@@ -170,6 +238,7 @@ function cleanItems(raw, paras) {
     }
     if (out[p].length < 15) out[p].push(item);
   }
+  if (!valid) throw new AIError(t('no_json'));
   return out;
 }
 
@@ -178,43 +247,51 @@ let pausedUntil = 0; // 用量超限后暂停自动注释
 
 // paras: [{ text, cands: [候选生词] }] → [{ items }]（与 paras 一一对应）
 export async function annotate({ paras }) {
-  if (Date.now() < pausedUntil) throw new AIError(t('usage_paused'), { code: 'usage_paused' });
   const s = await getSettings();
-  // 排队前确定模型，确保请求和缓存键使用同一份设置。
-  const model = s.aiProvider === 'chatgpt' ? (s.chatgptAnnotateModel || s.chatgptModel) : s.apiModel;
-  const effort = s.aiProvider === 'chatgpt' ? s.chatgptAnnotateEffort : '';
-  // 默认档使用模型名，显式档位（包括 none）各自缓存。
-  const cacheModel = effort ? `${model}|effort=${effort}` : model;
   const list = paras.slice(0, 6).map((x) => ({
     text: String(x.text || '').slice(0, 2500),
     cands: [...new Set((x.cands || []).map((w) => String(w).toLowerCase()))].slice(0, 40),
   }));
-  // 候选生词只用于提示词，增删熟词或生词后仍复用同一段落的注释。
-  const keys = await Promise.all(list.map((x) => hash(`v3|${s.aiProvider}|${cacheModel}|${outputSpec(s.glossLanguage).lang}|${levelBucket(s.level)}|${x.text}`)));
-  const results = await Promise.all(keys.map((k) => cacheGet(k)));
-  const todo = list.map((x, i) => i).filter((i) => !results[i]);
-  if (!todo.length) return results;
-  await acquire();
-  try {
-    const user = todo.map((i, n) => `[P${n + 1}] ${list[i].text}\n候选生词：${list[i].cands.join(', ') || '（无）'}`).join('\n\n');
-    const out = await run(s, {
-      model, effort,
-      system: fillPrompt(ANNOTATE_PROMPT, s.level, s.glossLanguage),
-      user,
-      temperature: 0.2,
-    });
-    const items = cleanItems(parseJson(out), todo.map((i) => list[i]));
+  const system = fillPrompt(ANNOTATE_PROMPT, s.level, s.glossLanguage);
+  const prefix = [outputSpec(s.glossLanguage).lang, levelBucket(s.level)];
+  const results = new Array(list.length);
+
+  // 逐个查询实际接口的缓存，前一配置已命中的段落不会再次发给备用服务商。
+  async function attempt(provider, identity, request) {
+    const keys = await Promise.all(list.map((x) => hash(JSON.stringify([provider, ...prefix, identity, x.text]))));
+    await Promise.all(keys.map(async (k, i) => { results[i] ??= await cacheGet(k).catch(() => undefined); }));
+    const todo = list.map((_, i) => i).filter((i) => !results[i]);
+    if (!todo.length) return results;
+    const remaining = todo.map((i) => list[i]);
+    const user = remaining.map((x, n) => `[P${n + 1}] ${x.text}\n候选生词：${x.cands.join(', ') || '（无）'}`).join('\n\n');
+    const out = await request({ system, user, temperature: 0.2 });
+    const parsed = parseJson(out);
+    const items = cleanItems(parsed, remaining);
     await Promise.all(todo.map((i, n) => {
       results[i] = { items: items[n] };
-      return cachePut(keys[i], results[i]);
+      return cachePut(keys[i], results[i]).catch(() => {});
     }));
     return results;
-  } catch (e) {
-    if (e?.code === 'subscription_sharing_usage_limit_exceeded' || /429/.test(e?.message || '')) pausedUntil = Date.now() + 15 * 60e3;
-    throw e;
-  } finally {
-    release();
   }
+
+  const model = s.chatgptAnnotateModel || s.chatgptModel;
+  const effort = s.chatgptAnnotateEffort;
+  const viaChatGPT = (signal) => attempt('chatgpt', [model, effort], async ({ user }) => {
+    signal?.throwIfAborted();
+    await acquire();
+    try {
+      signal?.throwIfAborted();
+      if (Date.now() < pausedUntil) throw new AIError(t('usage_paused'), { code: 'usage_paused' });
+      return await chatgpt.respond({ model, effort, instructions: system, input: user, signal });
+    } catch (e) {
+      if (e?.code === 'subscription_sharing_usage_limit_exceeded' || e?.code === 'http_429' || /429/.test(e?.message || '')) pausedUntil = Date.now() + 15 * 60e3;
+      throw e;
+    } finally {
+      release();
+    }
+  });
+  return runAI(s, 'apiAnnotate', (p, request) =>
+    attempt('apikey', [p.id, p.apiBase, p.model, p.thinking], request), viaChatGPT);
 }
 
 export async function listModels(provider, opts) {
@@ -229,7 +306,8 @@ export async function testConnection(provider, opts) {
     const s = await getSettings();
     text = await chatgpt.respond({ model: opts.model || s.chatgptModel, effort: opts.effort, instructions: '你是连接测试助手。', input: '只回复两个字母：OK' });
   } else {
-    text = await compat.chat({ ...opts, system: '你是连接测试助手。', user: '只回复两个字母：OK', temperature: 0 });
+    const test = () => compat.chat({ ...opts, system: '你是连接测试助手。', user: '只回复两个字母：OK', temperature: 0 });
+    text = opts.id ? await scheduled(opts, true, null, test) : await test();
   }
   return { ok: true, ms: Date.now() - t0, reply: text.trim().slice(0, 40) };
 }

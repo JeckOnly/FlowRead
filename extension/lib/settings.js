@@ -24,9 +24,11 @@ export const DEFAULTS = {
   knownWords: [],             // 熟词本（原形）
   learningWords: [],          // 生词本（原形）
   aiProvider: 'apikey',       // apikey | chatgpt
-  apiBase: 'https://api.openai.com/v1',
-  apiKey: '',
-  apiModel: 'gpt-4o-mini',
+  apiChatgptFallback: false, // 仅在 API Key 模式下，当前功能的全部接口失败后使用套餐
+  apiProfiles: [],           // { id, name, apiBase, apiKey, model, limit }
+  apiAnnotate: [],           // 有序引用 { id, thinking }，不复制密钥
+  apiExplain: [],
+  apiAnnotateVersion: '',    // 通知已打开的网页刷新注释，不传递配置内容
   chatgptModel: '',          // AI 语境解释，沿用旧版共用模型的设置
   chatgptAnnotateModel: '',  // AI 优化注释，旧版未设置时沿用 chatgptModel
   chatgptExplainEffort: '',  // 留空沿用模型默认值，none 表示显式关闭推理
