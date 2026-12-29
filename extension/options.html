@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="opt_title">FlowRead · 设置</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="content.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<div class="page">
+  <header class="top row between wrap">
+    <h1 class="brand"><img src="icons/icon48.png" width="28" height="28" alt=""><span data-i18n="brand">FlowRead</span><span class="brand-page" data-i18n="settings">设置</span></h1>
+    <div class="tools row small muted wrap">
+      <label class="language row"><span data-i18n="ui_lang">界面语言</span><select id="uiLanguage"></select></label>
+      <label class="row"><span data-i18n="enable_app">启用 FlowRead</span><span class="switch"><input type="checkbox" id="enabled"><span></span></span></label>
+    </div>
+  </header>
+  <nav data-i18n-aria="settings">
+    <a href="#display"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#type"/></svg><span data-i18n="nav_display">注释样式</span></a>
+    <a href="#level-section"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#level"/></svg><span data-i18n="level_h">词汇水平</span></a>
+    <a href="#pron"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#sound"/></svg><span data-i18n="nav_pron">音标发音</span></a>
+    <a href="#sites"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#globe"/></svg><span data-i18n="nav_sites">网站管理</span></a>
+    <a href="#lists"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#book"/></svg><span data-i18n="nav_lists">我的词本</span></a>
+    <a href="#ai"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#sparkles"/></svg><span data-i18n="nav_ai">AI 模型</span></a>
+    <a href="#about"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#about"/></svg><span data-i18n="about_h">关于</span></a>
+  </nav>
+  <main>
+  <section class="panel" id="display">
+    <div class="section-head">
+      <h2 data-i18n="nav_display">注释样式</h2>
+      <button type="button" class="btn link" id="resetStyle"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#reset"/></svg><span data-i18n="reset_style">恢复默认样式</span></button>
+    </div>
+    <div class="preview tide">
+      <div class="row small"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#eye"/></svg><span data-i18n="live_preview">实时预览</span></div>
+      <div id="glossPreview" lang="en">Officials say the <ik-a>tariffs</ik-a> were <ik-a>levied</ik-a> on steel.</div>
+    </div>
+    <div class="modes" role="radiogroup" data-i18n-aria="display_mode">
+        <label>
+          <input type="radio" name="mode" value="ruby">
+          <span class="mode-sample" aria-hidden="true">Sea<i>海</i></span>
+          <span data-i18n="mode_ruby"></span>
+        </label>
+        <label>
+          <input type="radio" name="mode" value="ruby-below">
+          <span class="mode-sample" aria-hidden="true">Sea<i>海</i></span>
+          <span data-i18n="mode_below"></span>
+        </label>
+        <label>
+          <input type="radio" name="mode" value="paren">
+          <span class="mode-sample" aria-hidden="true">Sea<i>海</i></span>
+          <span data-i18n="mode_paren"></span>
+        </label>
+        <label>
+          <input type="radio" name="mode" value="underline">
+          <span class="mode-sample" aria-hidden="true">Sea</span>
+          <span data-i18n="mode_underline"></span>
+        </label>
+      </div>
+    <div id="glossControls">
+      <div class="gloss-sliders">
+        <div>
+          <div class="row between"><label for="glossScale" data-i18n="gloss_scale">注释字号</label><output for="glossScale" id="glossScaleValue"></output></div>
+          <input type="range" id="glossScale" min="70" max="180" step="5">
+        </div>
+        <div>
+          <div class="row between"><label for="glossOpacity" data-i18n="gloss_opacity">注释不透明度</label><output for="glossOpacity" id="glossOpacityValue"></output></div>
+          <input type="range" id="glossOpacity" min="0" max="100" step="1">
+        </div>
+      </div>
+      <div class="row wrap color-row">
+        <span class="grow" data-i18n="color_h">释义颜色</span>
+        <div class="swatches" id="swatches" role="radiogroup" data-i18n-aria="color_h" aria-label="释义颜色"></div>
+        <label class="custom-color" data-i18n-title="color_custom_title" title="自定义颜色"><input type="color" id="glossColor" data-i18n-aria="color_custom_aria" aria-label="自定义释义颜色"><span data-i18n="custom">自定义</span></label>
+        <code id="glossHex"></code>
+      </div>
+      <p class="muted small" data-i18n="color_note">深色背景的网页上，如果所选颜色看不清（比如黑色），会自动改用浅灰色。</p>
+    </div>
+    <div class="row wrap color-row">
+      <label class="grow" for="underlineColor" data-i18n="underline_color">下划线颜色</label>
+      <span class="custom-color"><input type="color" id="underlineColor"></span>
+      <button type="button" class="btn link" id="autoUnderline" data-i18n="color_auto">自动</button>
+    </div>
+    <div class="row wrap language-row">
+      <label for="glossLanguage" class="grow" data-i18n="gloss_lang_h">释义语言</label>
+      <select id="glossLanguage" aria-describedby="glossLangDesc"></select>
+    </div>
+    <p id="glossLangDesc" class="muted small" data-i18n="gloss_lang_desc"></p>
+    <div class="row wrap">
+      <button class="btn" id="packUpdate" type="button" data-i18n="pack_update" hidden>检查更新</button>
+      <button class="btn link small" id="packDelete" type="button" data-i18n="pack_delete" hidden>删除已下载的释义包</button>
+    </div>
+    <div class="status small" id="packStatus" role="status"></div>
+    <p class="muted small note" data-i18n="display_desc"></p>
+  </section>
+
+  <section class="panel" id="sites" hidden>
+    <h2 data-i18n="sites_h">支持的网站</h2>
+    <p class="muted small" data-i18n="sites_desc">FlowRead 默认只在下列英文新闻和视频网站上运行。其他网站可在工具栏弹窗里点「在此网站启用」单独授权。</p>
+    <div class="chips" id="defaultSites" style="margin-top:8px"></div>
+    <div class="row between" style="margin-top:14px">
+      <span class="grow" data-i18n="all_sites_label">在所有网站启用（一次授权）</span>
+      <label class="switch"><input type="checkbox" id="allSites" data-i18n-aria="all_sites_label" aria-label="在所有网站启用"><span></span></label>
+    </div>
+    <p class="muted small" data-i18n="all_sites_desc">打开后 Chrome 会询问一次是否允许 FlowRead 读取所有网站。</p>
+    <span class="small err" id="allSitesErr"></span>
+    <h3 data-i18n="sites_extra_h">你启用的其他网站</h3>
+    <div id="extraSites" class="chips"></div>
+    <p class="muted small" id="extraEmpty" data-i18n="sites_none">还没有。</p>
+  </section>
+
+  <section class="panel" id="level-section" hidden>
+    <div class="section-head">
+      <h2 data-i18n="level_h">词汇水平</h2>
+      <span><span class="big-level" id="levelVal">4500</span> <span class="muted" id="levelName">四级</span></span>
+    </div>
+    <p class="muted small" data-i18n="level_desc">词频排名在 N 以内的词视为已认识，不会注释。生词本里的词总会注释，熟词本里的词永不注释。</p>
+    <div class="chips" id="presets" role="group" data-i18n-aria="presets_aria" aria-label="预设档位"></div>
+    <div class="level-row">
+      <input type="range" id="level" min="0" max="1000" data-i18n-aria="level_slider_aria" aria-label="词汇量滑杆">
+      <input type="number" id="levelNum" min="500" max="25000" step="100" data-i18n-aria="level_number_aria" aria-label="词汇量数值">
+    </div>
+    <div class="near">
+      <div class="small muted" data-i18n="near_desc">这条线附近的词（左边的会被视为认识，带框的会被注释）：</div>
+      <div class="chips" id="near" style="margin-top:6px"></div>
+    </div>
+    <h3 data-i18n="quiz_h">不确定自己的水平？</h3>
+    <p class="muted small" data-i18n="quiz_desc">40 词小测：从 10 个词频段各抽 4 个词，勾选你确定认识的，估算词汇量。</p>
+    <button class="btn" id="quizStart" data-i18n="quiz_start">开始小测</button>
+    <div id="quiz" hidden>
+      <div class="quiz-grid" id="quizGrid"></div>
+      <div class="row wrap">
+        <button class="btn primary" id="quizDone" data-i18n="quiz_done">估算我的水平</button>
+        <button class="btn" id="quizCancel" data-i18n="cancel">取消</button>
+        <span id="quizResult" class="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="pron" hidden>
+    <h2 data-i18n="pron_h">音标与发音</h2>
+    <div class="row between" style="margin-top:10px">
+      <span class="grow"><span data-i18n="show_ipa">在注释中显示美式音标</span><span class="muted small" id="phonPreview"></span></span>
+      <label class="switch"><input type="checkbox" id="showPhonetic" data-i18n-aria="show_ipa" aria-label="在注释中显示美式音标"><span></span></label>
+    </div>
+    <p class="muted small" data-i18n="ipa_desc">美式 IPA 来自 CMUdict（如 tariff /ˈtɛrəf/）。词卡里总会显示音标；这个开关只控制页面上的注释。「只加下划线」模式下不显示。</p>
+    <div class="row between" style="margin-top:12px">
+      <span class="grow" data-i18n="auto_speak">打开词卡时自动朗读</span>
+      <label class="switch"><input type="checkbox" id="autoSpeak" data-i18n-aria="auto_speak" aria-label="打开词卡时自动朗读"><span></span></label>
+    </div>
+    <div class="row wrap" style="margin-top:12px; gap:12px">
+      <div class="field grow" style="margin:0; min-width:220px"><label for="speechVoice" data-i18n="voice">声音</label><select id="speechVoice"></select></div>
+      <div class="field" style="margin:0; width:200px"><label for="speechRate"><span data-i18n="rate">语速</span> <span id="rateVal"></span></label><input type="range" id="speechRate" min="0.5" max="1.5" step="0.05"></div>
+      <button class="btn" id="tryVoice" type="button" style="align-self:flex-end" data-i18n="try_voice">🔊 试听</button>
+    </div>
+    <p class="muted small" id="voiceNote" data-i18n="voice_note">使用浏览器自带的语音合成，可选声音取决于操作系统。</p>
+  </section>
+
+  <section class="panel" id="lists" hidden>
+    <div class="section-head"><h2 data-i18n="lists_h">熟词本 / 生词本</h2>
+      <div class="row"><button class="btn" id="exportLists" data-i18n="export_json">导出 JSON</button></div>
+    </div>
+    <p class="muted small" data-i18n="lists_desc">每行一个词（原形）。修改后点「保存」，已打开的页面立即生效。</p>
+    <div class="lists">
+      <div class="field"><label for="knownList" id="knownLabel">熟词本（<span id="knownCount">0</span>）· 永不注释</label><textarea id="knownList" spellcheck="false"></textarea></div>
+      <div class="field"><label for="learningList" id="learningLabel">生词本（<span id="learningCount">0</span>）· 总是注释</label><textarea id="learningList" spellcheck="false"></textarea></div>
+    </div>
+    <div class="row"><button class="btn primary" id="saveLists" data-i18n="save">保存</button><span class="status" id="listStatus"></span></div>
+  </section>
+
+  <section class="panel" id="ai" hidden>
+    <h2 data-i18n="ai_h">大模型</h2>
+    <p class="muted small" data-i18n="ai_desc">用于词卡里的「AI 语境解释」和可选的 AI 优化注释。两种接入方式任选其一。</p>
+    <div class="provider-cards">
+      <div class="pcard" id="pcard-apikey">
+        <label class="pcard-head"><input type="radio" name="provider" value="apikey"> <span data-i18n="apikey_head">使用 API Key（OpenAI 兼容接口）</span></label>
+        <div class="field"><label for="apiBase" data-i18n="api_base">接口地址</label><input type="url" id="apiBase" placeholder="https://api.openai.com/v1" spellcheck="false"></div>
+        <div class="field"><label for="apiKey">API Key</label>
+          <div class="key-row"><input type="password" id="apiKey" placeholder="sk-…" autocomplete="off" spellcheck="false"><button class="btn" id="toggleKey" type="button" data-i18n="show">显示</button></div>
+          <div class="small muted" style="margin-top:4px" data-i18n="api_key_note">只保存在本机（chrome.storage.local），不会同步，也不会发给接口地址以外的任何服务。</div>
+        </div>
+        <div class="field"><label for="apiModel" data-i18n="model">模型</label>
+          <div class="model-row"><input type="text" id="apiModel" list="apiModels" placeholder="gpt-4o-mini" spellcheck="false"><datalist id="apiModels"></datalist><button class="btn" id="fetchModels" type="button" data-i18n="fetch_models">获取模型列表</button></div>
+        </div>
+        <div class="row wrap"><button class="btn" id="testApi" type="button" data-i18n="test_conn">测试连接</button><span class="status" id="apiStatus" role="status"></span></div>
+      </div>
+
+      <div class="pcard" id="pcard-chatgpt">
+        <label class="pcard-head"><input type="radio" name="provider" value="chatgpt"> <span data-i18n="chatgpt_head">使用 ChatGPT 账号（消耗 Plus / Pro 套餐用量）</span></label>
+        <div id="cgSignedOut">
+          <p class="muted small" data-i18n="chatgpt_desc">登录后，AI 解释会计入你的 ChatGPT 套餐用量，无需 API Key。登录与授权在 OpenAI 页面完成，FlowRead 不会看到你的密码。</p>
+          <div class="row wrap">
+            <button class="btn dark" id="cgLogin" type="button">Continue with ChatGPT</button>
+            <button class="btn link small" id="cgLoginOther" type="button" hidden data-i18n="login_other">使用其他账号登录</button>
+          </div>
+        </div>
+        <div id="cgSignedIn" class="signed" hidden>
+          <div class="row wrap"><span class="ok" id="cgUsing" data-i18n="ai_using_plan">正在使用 ChatGPT 套餐用量</span><a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener" id="cgUsage" data-i18n="manage_usage">管理用量</a></div>
+          <div class="small muted" id="cgAccount"></div>
+          <div class="cg-model-row">
+            <div class="field">
+              <label id="cgModelLabel" for="cgModel" data-i18n="explain_model">AI 语境解释模型</label>
+              <select id="cgModel" disabled></select>
+            </div>
+            <div class="field">
+              <label for="cgExplainEffort" data-i18n="effort_label">思考等级</label>
+              <select id="cgExplainEffort" data-i18n-aria="explain_effort" disabled></select>
+            </div>
+            <button class="btn" id="cgTest" type="button" data-i18n="test_conn" aria-labelledby="cgTest cgModelLabel" disabled>测试连接</button>
+          </div>
+          <div class="cg-model-row">
+            <div class="field">
+              <label id="cgAnnotateModelLabel" for="cgAnnotateModel" data-i18n="annotate_model">AI 优化注释模型</label>
+              <select id="cgAnnotateModel" disabled></select>
+            </div>
+            <div class="field">
+              <label for="cgAnnotateEffort" data-i18n="effort_label">思考等级</label>
+              <select id="cgAnnotateEffort" data-i18n-aria="annotate_effort" disabled></select>
+            </div>
+            <button class="btn" id="cgAnnotateTest" type="button" data-i18n="test_conn" aria-labelledby="cgAnnotateTest cgAnnotateModelLabel" disabled>测试连接</button>
+          </div>
+          <div class="row wrap">
+            <button class="btn" id="cgFetchModels" type="button" data-i18n="refresh_models">刷新模型列表</button>
+            <button class="btn" id="cgLogout" type="button" data-i18n="logout">退出登录</button>
+            <span class="status" id="cgStatus" role="status"></span>
+          </div>
+        </div>
+        <div class="callout err" id="cgError" hidden></div>
+      </div>
+    </div>
+
+    <h3 data-i18n="auto_h">AI 优化注释（语境释义 + 难度分级）</h3>
+    <div class="row between">
+      <span class="grow" data-i18n="auto_desc">读到哪段，就让模型按你的词汇水平重新判断这一段该注释什么。</span>
+      <label class="switch"><input type="checkbox" id="autoAI" data-i18n-aria="auto_h" aria-label="AI 优化注释"><span></span></label>
+    </div>
+    <ul class="muted small" style="margin:6px 0 0; padding-left:18px">
+      <li data-i18n="auto_li1">释义按上下文给出，不再只是词典的第一个义项；</li>
+      <li data-i18n="auto_li2">去掉不需要注释的：人名地名、你大概率认识或能猜出来的词；</li>
+      <li data-i18n="auto_li3">补上词频表发现不了的：熟词僻义（如 markets <b>brace</b> for… 里的 brace 表示「准备应对」）、短语动词和习语（如 rule out、in the wake of）；</li>
+      <li data-i18n="auto_li4">词卡里显示语境义和 CEFR 难度等级（A1–C2）。</li>
+    </ul>
+    <p class="warn small" data-i18n="auto_warn">开启后用量会明显增加：每读一段就要请求一次模型，相邻的短段落会合并成一次请求。默认关闭。更换模型、思考等级或词汇水平后，未命中缓存的段落会重新请求。没开启时，词典注释照常工作。</p>
+  </section>
+
+  <section class="panel" id="about" hidden>
+    <h2 data-i18n="about_h">关于</h2>
+    <p class="small muted" id="aboutText">离线词典基于 <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">ECDICT</a>（MIT 许可）精简生成。朗读使用浏览器自带的语音合成。</p>
+  </section>
+  </main>
+</div>
+<script type="module" src="options.js"></script>
+</body>
+</html>

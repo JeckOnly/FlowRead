@@ -1,0 +1,172 @@
+/* FlowRead · 潮汐蓝。设置页、工具栏弹窗和登录回调共用。 */
+:root {
+  color-scheme: light;
+  --bg: #f3f6fd;
+  --panel: #fff;
+  --fg: #142043;
+  --muted: #5c6b86;
+  --line: #e1e7f5;
+  --track: #cad5ed;
+  --accent: #3658e3;
+  --accent-fg: #fff;
+  --accent-soft: #edf2ff;
+  --field: #fff;
+  --chip: #f5f8ff;
+  --ok: #15825c;
+  --warn: #955b05;
+  --err: #be283a;
+  --shadow: 0 8px 32px #2136700a, 0 2px 6px #21367006;
+  --water: linear-gradient(110deg, #f1f6ff, #dfedff);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #101624;
+    --panel: #1a2235;
+    --fg: #eff4ff;
+    --muted: #adbbd6;
+    --line: #323f5b;
+    --track: #495b80;
+    --accent: #9db5ff;
+    --accent-fg: #0c2157;
+    --accent-soft: #27395e;
+    --field: #141c2f;
+    --chip: #151e32;
+    --ok: #6ddbbe;
+    --warn: #ffca7e;
+    --err: #ff9caa;
+    --water: linear-gradient(110deg, #233150, #233e65);
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body, h1, h2, h3, p { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.55 -apple-system, BlinkMacSystemFont, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+a { color: var(--accent); }
+h1, h2 { font-size: 22px; font-weight: 650; line-height: 1.35; }
+h3 { font-size: 15px; font-weight: 600; margin: 22px 0 6px; }
+p { margin-block: 6px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }
+.err { color: var(--err); }
+.status { font-size: 13px; overflow-wrap: anywhere; }
+.row { display: flex; align-items: center; gap: 10px; }
+.between { justify-content: space-between; }
+.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.brand {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 20px; font-weight: 720; line-height: 1.2; letter-spacing: -.8px;
+}
+.icon {
+  width: 17px; height: 17px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.center-page { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.narrow {
+  width: min(100%, 460px); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: var(--shadow);
+}
+.narrow h1 { margin-top: 20px; }
+.tide { position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; background: var(--water); }
+.tide::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: url("icons/tide.svg") center / 100% 100% no-repeat;
+}
+
+button, input, select, textarea { color: inherit; font: inherit; min-width: 0; }
+button, input[type=range], input[type=radio], input[type=checkbox], input[type=color], select { cursor: pointer; }
+button:disabled, input:disabled, select:disabled { opacity: .55; cursor: default; }
+:is(button, input, select, textarea, a):focus-visible, .switch input:focus-visible + span,
+.modes label:has(:focus-visible), .preset:focus-within {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 13px; font-weight: 500; line-height: 1.4;
+  background: var(--chip); border: 1px solid var(--line); border-radius: 9px;
+  padding: 8px 13px; text-decoration: none;
+}
+.btn:hover:not(:disabled), button.chip:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.dark { background: var(--fg); color: var(--panel); border-color: var(--fg); }
+.btn.link { padding: 0; color: var(--accent); background: none; border: none; }
+.btn.link:hover:not(:disabled) { text-decoration: underline; }
+.field { margin: 12px 0; }
+.field > label { display: block; font-size: 13px; margin-bottom: 5px; }
+input:is([type=text], [type=password], [type=url], [type=number]), select, textarea {
+  width: 100%; max-width: 100%; padding: 8px 10px; background: var(--field);
+  border: 1px solid var(--track); border-radius: 9px; font-size: 13px;
+}
+textarea { font: 13px/1.6 ui-monospace, Menlo, monospace; resize: vertical; }
+input { accent-color: var(--accent); }
+input[type=range] {
+  display: block; appearance: none; width: 100%; height: 22px; margin: 0;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--track) var(--fill)) center / 100% 4px no-repeat;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--panel); border: 4px solid var(--accent); box-shadow: 0 1px 4px #12346626;
+}
+.switch { position: relative; display: inline-flex; width: 34px; height: 21px; flex: none; }
+.switch input, .modes input, .preset select {
+  opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+}
+.switch span {
+  width: 100%; border-radius: 16px; background: var(--track); cursor: pointer;
+  transition: background .14s;
+}
+.switch span::before {
+  content: ""; display: block; width: 17px; height: 17px; margin: 2px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #1321482b;
+  transition: transform .14s;
+}
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::before { transform: translateX(13px); background: var(--accent-fg); }
+.switch input:disabled + span { opacity: .55; cursor: default; }
+.switch input, .modes input { pointer-events: none; }
+
+.modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.modes label {
+  position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 6px; padding: 12px 4px; border-radius: 10px; border: 1px solid var(--line);
+  color: var(--muted); text-align: center; font-size: 13px; line-height: 1.25; cursor: pointer;
+}
+.modes label:hover { border-color: var(--accent); }
+.modes label:has(:checked) {
+  font-weight: 600; color: var(--accent); background: var(--accent-soft);
+  border-color: var(--accent); box-shadow: inset 0 0 0 .5px var(--accent);
+}
+.mode-sample {
+  display: flex; justify-content: center; align-items: center; gap: 1px; height: 34px;
+  font: 18px/1 Georgia, serif; color: var(--fg);
+}
+.mode-sample i { font: 500 10px/1.1 system-ui, sans-serif; }
+:checked + .mode-sample { color: var(--accent); }
+[value="ruby"] + .mode-sample { flex-direction: column-reverse; }
+[value="ruby-below"] + .mode-sample { flex-direction: column; }
+[value="paren"] + .mode-sample i::before { content: "("; }
+[value="paren"] + .mode-sample i::after { content: ")"; }
+[value="underline"] + .mode-sample { text-decoration: underline dashed; text-underline-offset: 4px; }
+@media (forced-colors: active) {
+  .switch span, .switch span::before { border: 1px solid ButtonText; }
+  .modes label:has(:checked) { border: 2px solid Highlight; }
+  input[type=range] { appearance: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch span, .switch span::before { transition: none; }
+}

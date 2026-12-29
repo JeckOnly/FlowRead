@@ -1,0 +1,113 @@
+/* FlowRead —— 页面注释样式（尽量不影响原有排版） */
+
+ik-a {
+  display: inline !important;
+  cursor: pointer !important;
+  text-decoration-line: underline !important;
+  text-decoration-style: dotted !important;
+  text-decoration-color: var(--ik-underline-color, rgba(201, 100, 30, 0.75)) !important;
+  text-decoration-thickness: 1.5px !important;
+  text-underline-offset: 3px !important;
+  border-radius: 2px;
+  transition: background-color 0.15s;
+}
+ik-a:hover {
+  background-color: rgba(240, 150, 60, 0.16) !important;
+}
+
+ik-a > ruby {
+  ruby-position: over !important;
+  ruby-align: center;
+  margin: 0 !important;
+  padding: 0 !important;
+  font: inherit !important;
+  line-height: inherit !important;
+}
+
+ik-a rt,
+ik-a ik-g {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Hiragino Sans", "Yu Gothic", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  text-indent: 0 !important;
+  white-space: nowrap !important;
+  /* 释义颜色可在设置里改，content.js 写入 --ik-gloss-color（默认黑色） */
+  color: var(--ik-gloss-color, #000) !important;
+  pointer-events: none;
+}
+
+ik-a rt {
+  font-size: calc(0.56em * var(--ik-gloss-scale, 1)) !important;
+  line-height: 1.1 !important;
+  padding-bottom: 1px !important;
+  opacity: var(--ik-gloss-opacity, 0.95) !important;
+}
+
+/* 悬停后面的词触发 Chrome 局部重排时，前面某行可能丢失词下释义的高度。
+   将原词和释义作为一个整体参与行布局。打印时释义已隐藏，保留原文的行内排版。 */
+@media screen {
+  [data-ik-mode="ruby-below"] ik-a:has(> ruby) {
+    display: inline-block !important;
+  }
+}
+[data-ik-mode="ruby-below"] ik-a > ruby {
+  ruby-position: under !important;
+}
+[data-ik-mode="ruby-below"] ik-a rt {
+  padding: 3px 0 2px !important;
+}
+
+ik-a ik-g {
+  display: inline !important;
+  font-size: calc(0.82em * var(--ik-gloss-scale, 1)) !important;
+  opacity: var(--ik-gloss-opacity, 1) !important;
+}
+
+/* 放大注释时保留完整的 ruby 宽度，防止相邻的音标与释义重叠。 */
+html.ik-large-gloss ik-a.ik-ph rt {
+  padding-inline: .15em !important;
+}
+html:not(.ik-large-gloss) ik-a.ik-ph > ruby {
+  ruby-align: start !important;
+}
+html:not(.ik-large-gloss) ik-a.ik-ph rt {
+  margin-inline-end: -4em !important;
+  text-align: start !important;
+}
+ik-a ik-ipa {
+  font-family: "Lucida Sans Unicode", "Segoe UI", "Arial Unicode MS", system-ui, sans-serif !important;
+  color: #93684a !important;
+}
+ik-a ik-t, ik-a ik-ipa {
+  display: inline !important;
+}
+
+/* 深色背景的网页 */
+html.ik-dark-page ik-a ik-ipa {
+  color: #d8b49a !important;
+}
+html.ik-dark-page ik-a {
+  text-decoration-color: var(--ik-underline-color, rgba(240, 164, 106, 0.7)) !important;
+}
+
+@media print {
+  ik-a rt, ik-a ik-g { display: none !important; }
+  ik-a { text-decoration: none !important; }
+}
+
+/* YouTube 字幕：深色半透明底，释义与音标改用浅色 */
+.ytp-caption-segment ik-a rt,
+.ytp-caption-segment ik-a ik-g {
+  color: #ffd479 !important;
+}
+.ytp-caption-segment ik-a ik-ipa {
+  color: #e8cdb4 !important;
+}
+.ytp-caption-segment ik-a {
+  text-decoration-color: var(--ik-underline-color, rgba(255, 212, 121, 0.8)) !important;
+}

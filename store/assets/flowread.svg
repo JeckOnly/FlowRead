@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>FlowRead</title>
+  <linearGradient id="flow" x2="0" y2="1">
+    <stop stop-color="#3a72fc"/>
+    <stop offset="1" stop-color="#4735d1"/>
+  </linearGradient>
+  <rect width="64" height="64" rx="15" fill="url(#flow)"/>
+  <path fill="#ffffff" d="M14 32 C17 20 22 12 34 12 42 12 48 15 56 11 54 20 49 25 40 25 30 25 24 21 14 32Z"/>
+  <path fill="#82ffe5" d="M10 53 C13 35 20 28 31 29 37 29.5 41 31 47 28 44 38 37 40 29 40 24 40 25 54 10 53Z"/>
+</svg>

@@ -1,0 +1,13 @@
+# GitHub Pages（https://jeckonly.github.io/FlowRead/）
+title: FlowRead
+description: 按词汇量给英文网页生词加中文注释、美式音标与发音的 Chrome 扩展
+exclude:
+  - extension
+  - tests
+  - tools
+  - store
+  - node_modules
+  - package.json
+  - package-lock.json
+  - playwright.config.js
+  - dist

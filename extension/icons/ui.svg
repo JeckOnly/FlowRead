@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M12 4v16m-4 0h8"/></symbol>
+  <symbol id="level" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M8 4v4m8 2v4m-8 2v4"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M2 10v4m4-9v14m4-16v18m4-14v10m4-12v14m4-9v4"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q9 3 2 4v15q7-1 10 2 3-3 10-2V4q-7-1-10 2v15"/></symbol>
+  <symbol id="sparkles" viewBox="0 0 24 24"><path d="M10 4C9 11 8 12 2 13c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM19 2v6m-3-3h6M4 3v4M2 5h4"/></symbol>
+  <symbol id="about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.5"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12q10.5-17 21 0-10.5 17-21 0Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .6 6"/></symbol>
+</svg>

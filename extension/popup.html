@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title data-i18n="brand">FlowRead</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="row between">
+    <div class="brand"><img src="icons/icon32.png" width="29" height="29" alt=""><span data-i18n="brand">FlowRead</span></div>
+    <label class="switch" data-i18n-title="master_switch"><input type="checkbox" id="enabled" data-i18n-aria="master_switch"><span></span></label>
+  </header>
+
+  <main id="body">
+    <p id="siteUnavailable" class="small muted" data-i18n="site_unavailable" hidden></p>
+    <div class="row" id="siteRow" hidden>
+      <svg class="icon" aria-hidden="true"><use href="icons/ui.svg#globe"/></svg>
+      <b class="grow" id="host" aria-hidden="true"></b>
+      <span class="sr-only" id="siteLabel"></span>
+      <label class="switch"><input type="checkbox" id="siteOn" data-i18n-aria="site_switch_aria" aria-describedby="siteLabel"><span></span></label>
+    </div>
+    <div id="grantRow" hidden>
+      <span class="small muted" id="grantText"><b id="grantHost"></b> 不在默认支持的网站里。授权后 FlowRead 只会在这个网站上运行。</span>
+      <div class="row wrap">
+        <button class="btn primary" id="grantAllBtn" data-i18n="enable_all">在所有网站启用</button>
+        <button class="btn" id="grantBtn" data-i18n="enable_here">只在此网站启用</button>
+      </div>
+      <span class="small err" id="grantErr" role="alert"></span>
+    </div>
+
+    <section class="vocabulary tide">
+      <label for="level" data-i18n="vocab">词汇量</label>
+      <div class="row">
+        <output for="level" id="levelVal"></output>
+        <label class="preset">
+          <span id="levelName" aria-hidden="true"></span>
+          <select id="preset" data-i18n-aria="presets_aria"></select>
+        </label>
+      </div>
+      <input type="range" id="level" min="0" max="1000">
+    </section>
+
+    <section class="mode-section">
+      <h2 data-i18n="popup_display">注释方式</h2>
+      <div class="modes" role="radiogroup" data-i18n-aria="display_mode">
+        <label>
+          <input type="radio" name="mode" value="ruby">
+          <span class="mode-sample" aria-hidden="true">Sea<i>海</i></span>
+          <span data-i18n="mode_ruby_short"></span>
+        </label>
+        <label>
+          <input type="radio" name="mode" value="ruby-below">
+          <span class="mode-sample" aria-hidden="true">Sea<i>海</i></span>
+          <span data-i18n="mode_below_short"></span>
+        </label>
+        <label>
+          <input type="radio" name="mode" value="paren">
+          <span class="mode-sample" aria-hidden="true">Sea<i>海</i></span>
+          <span data-i18n="mode_paren_short"></span>
+        </label>
+        <label>
+          <input type="radio" name="mode" value="underline">
+          <span class="mode-sample" aria-hidden="true">Sea</span>
+          <span data-i18n="mode_line_short"></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="row between" id="autoRow">
+      <div class="grow">
+        <h2 class="row"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#sparkles"/></svg><span data-i18n="popup_ai">AI 优化注释</span></h2>
+        <div class="ai-line small muted"><span class="dot" id="aiDot"></span><span id="aiText" data-i18n="checking" role="status">检查中…</span></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="autoAI" data-i18n-aria="auto_ai_short" aria-describedby="aiText"><span></span></label>
+    </section>
+  </main>
+
+  <footer class="row between">
+    <button id="counts" class="btn link" data-i18n-title="lists_h"></button>
+    <button id="openOptions" class="btn link"><svg class="icon" aria-hidden="true"><use href="icons/ui.svg#level"/></svg><span data-i18n="all_settings">全部设置</span></button>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

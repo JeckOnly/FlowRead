@@ -1,0 +1,47 @@
+body { width: 320px; background: var(--panel); font-size: 13px; }
+header, main { margin-inline: 20px; }
+header { padding: 19px 0; border-bottom: 1px solid var(--line); }
+main[inert] { opacity: .5; }
+h2, .vocabulary > label { font-size: 13px; font-weight: 600; }
+.icon { color: var(--accent); }
+#siteRow { min-height: 56px; }
+#host { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; font-size: 14px; }
+#grantRow { display: grid; gap: 8px; padding-block: 12px; }
+#grantHost { overflow-wrap: anywhere; }
+#grantRow .row { gap: 6px; }
+#grantRow button { flex: 1; padding: 7px 5px; font-size: 12px; }
+#grantErr:empty { display: none; }
+/* 给授权提示和多行模型名称留出空间。 */
+body:has(#grantRow:not([hidden])) header { padding-block: 13px; }
+#grantRow:not([hidden]) ~ .mode-section { margin-block: 12px; }
+#grantRow:not([hidden]) ~ #autoRow { padding-block: 9px; min-height: 64px; }
+#siteUnavailable { margin: 14px 0; }
+
+.vocabulary { padding: 15px 17px 13px; }
+.vocabulary::before { mask-image: linear-gradient(0deg, transparent 7%, #000 48%); }
+.vocabulary .row { margin: 5px 0 6px; gap: 11px; }
+#levelVal { font-size: 35px; font-weight: 630; letter-spacing: -1.5px; line-height: 1.25; }
+.preset {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 5px 12px; border-radius: 24px; background: var(--panel); color: var(--accent);
+  font-size: 12px; font-weight: 600; line-height: 1.3; min-width: 64px;
+}
+.preset::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.preset select { padding: 0; }
+.mode-section { margin: 18px 0; }
+.modes { margin-top: 10px; gap: 6px; }
+.modes label { padding: 8px 1px; min-height: 70px; font-size: 12px; gap: 4px; }
+.mode-sample { font-size: 16px; }
+[value="paren"] + .mode-sample { font-size: 14px; }
+#autoRow { border-top: 1px solid var(--line); min-height: 76px; padding: 14px 0; }
+#autoRow h2 { gap: 6px; }
+.ai-line { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; line-height: 1.45; }
+#aiText { white-space: pre-line; overflow-wrap: anywhere; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--track); flex: none; }
+.dot.ok { background: var(--ok); }
+.dot.warn { background: var(--warn); }
+footer { position: sticky; bottom: 0; border-top: 1px solid var(--line); padding: 12px 20px; background: var(--chip); }
+footer .btn { font-size: 12px; min-height: 24px; }
+#counts { display: block; color: var(--muted); font-weight: 400; text-align: start; }
+#counts b { color: var(--fg); font-weight: 600; }
+#openOptions { flex: none; }
