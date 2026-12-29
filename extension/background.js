@@ -1,4 +1,5 @@
 // FlowRead —— service worker
+import { startVocabularySync, syncVocabulary } from './lib/vocabulary-sync.js';
 import * as dict from './lib/dict.js';
 import * as ai from './lib/ai.js';
 import * as chatgpt from './lib/chatgpt.js';
@@ -6,6 +7,8 @@ import * as glosspack from './lib/glosspack.js';
 import { errorPayload } from './lib/sse.js';
 import { DEFAULT_MATCHES, matchesAny, originPattern } from './lib/sites.js';
 import { t, ready, locale, allMessages, resolveLocale } from './lib/i18n.js';
+
+startVocabularySync();
 
 // ---------- 用户自行启用的网站：动态注册 content script ----------
 // 默认网站由 manifest 静态注入；其他网站需要用户在弹窗里授权（optional_host_permissions）。
@@ -126,6 +129,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
 // ---------- 普通消息 ----------
 
 const handlers = {
+  async retryVocabularySync() { await syncVocabulary(); },
   async lookup({ tokens }) { return dict.lookup(tokens); },
   async nearWords({ level, count }) { return dict.nearWords(level, count); },
   async quiz() { return dict.quizWords(); },

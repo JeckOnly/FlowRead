@@ -932,6 +932,42 @@
   "api_on": {
     "message": "켜기"
   },
+  "sync_capacity": {
+    "message": "Chrome 동기화 공간"
+  },
+  "sync_hint": {
+    "message": "어휘 수준과 두 단어장만 동기화합니다. 여러 기기에서 사용하려면 Chrome 확장 프로그램 동기화를 켜세요."
+  },
+  "sync_full": {
+    "message": "동기화 용량 초과로 기기에만 저장했습니다. JSON으로 내보낸 후 단어 수를 줄이세요."
+  },
+  "sync_failed": {
+    "message": "동기화할 수 없습니다. 기기 데이터는 유지됩니다. 나중에 다시 시도하세요."
+  },
+  "sync_incomplete": {
+    "message": "동기화 데이터가 모두 도착할 때까지 기기의 단어장을 유지합니다."
+  },
+  "sync_retry": {
+    "message": "다시 시도"
+  },
+  "sync_draft": {
+    "message": "먼저 편집 내용을 저장하세요."
+  },
+  "sync_changed": {
+    "message": "다른 곳에서 단어장이 수정되었습니다. 초안은 유지됩니다. 새로고침하면 최신 단어장이 표시됩니다."
+  },
+  "sync_conflict": {
+    "message": "현재 초안으로 업데이트된 단어장을 덮어쓸까요?"
+  },
+  "import_json": {
+    "message": "JSON 가져오기"
+  },
+  "import_confirm": {
+    "message": "아는 단어 {0}개와 학습 중인 단어 {1}개를 병합하고 동기화할까요? 중복 시 학습 중인 단어를 우선합니다."
+  },
+  "import_failed": {
+    "message": "가져오지 못했습니다. FlowRead JSON 파일과 기기의 여유 공간을 확인하세요."
+  },
   "api_up": {
     "message": "{0} 위로"
   },

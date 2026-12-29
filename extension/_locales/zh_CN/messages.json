@@ -932,6 +932,42 @@
   "api_on": {
     "message": "开启"
   },
+  "sync_capacity": {
+    "message": "Chrome 同步空间"
+  },
+  "sync_hint": {
+    "message": "仅同步词汇水平、熟词本和生词本。跨设备使用需在 Chrome 中开启扩展同步。"
+  },
+  "sync_full": {
+    "message": "超过同步容量，词表修改已保留在本机。请先导出 JSON，再精简词表。"
+  },
+  "sync_failed": {
+    "message": "暂时无法读写同步空间，已保留本机数据。请稍后重试。"
+  },
+  "sync_incomplete": {
+    "message": "正在等待完整的同步数据，本机词表暂未替换。"
+  },
+  "sync_retry": {
+    "message": "重试"
+  },
+  "sync_draft": {
+    "message": "请先保存正在编辑的词表。"
+  },
+  "sync_changed": {
+    "message": "词表已在别处更新。草稿已保留，刷新可查看最新词表。"
+  },
+  "sync_conflict": {
+    "message": "用当前草稿覆盖其他地方更新的词表？"
+  },
+  "import_json": {
+    "message": "导入 JSON"
+  },
+  "import_confirm": {
+    "message": "合并 {0} 个熟词和 {1} 个生词到现有词表并同步？重复词以生词本为准。"
+  },
+  "import_failed": {
+    "message": "导入失败，请检查 FlowRead 词表 JSON 文件和本机剩余空间。"
+  },
   "api_up": {
     "message": "上移 {0}"
   },

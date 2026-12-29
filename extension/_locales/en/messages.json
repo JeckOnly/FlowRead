@@ -932,6 +932,42 @@
   "api_on": {
     "message": "On"
   },
+  "sync_capacity": {
+    "message": "Chrome sync storage"
+  },
+  "sync_hint": {
+    "message": "Only your vocabulary level and both word lists sync. Enable extension sync in Chrome to use them across devices."
+  },
+  "sync_full": {
+    "message": "Sync limit exceeded. Changes are saved locally. Export JSON before shortening your lists."
+  },
+  "sync_failed": {
+    "message": "Sync storage is unavailable. Local data is safe. Try again later."
+  },
+  "sync_incomplete": {
+    "message": "Waiting for all parts of the synced lists. Local lists are unchanged."
+  },
+  "sync_retry": {
+    "message": "Retry"
+  },
+  "sync_draft": {
+    "message": "Save your edits first."
+  },
+  "sync_changed": {
+    "message": "Word lists changed elsewhere. Your draft is still here. Reload for the latest lists."
+  },
+  "sync_conflict": {
+    "message": "Replace the updated word lists with your draft?"
+  },
+  "import_json": {
+    "message": "Import JSON"
+  },
+  "import_confirm": {
+    "message": "Merge {0} known and {1} learning words and sync? Learning takes priority for duplicates."
+  },
+  "import_failed": {
+    "message": "Import failed. Check the FlowRead JSON file and available local storage."
+  },
   "api_up": {
     "message": "Move {0} up"
   },

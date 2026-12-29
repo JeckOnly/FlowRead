@@ -94,6 +94,15 @@ code { font: 12px ui-monospace, Menlo, monospace; padding: 3px 6px; background: 
 .quiz-grid label:hover { background: var(--chip); }
 .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .lists textarea { height: 240px; }
+.sync-usage { margin-bottom: 18px; padding: 14px 16px; border-radius: 12px; background: var(--chip); }
+.sync-usage label { font-weight: 600; }
+#syncUsage { font-size: 13px; font-variant-numeric: tabular-nums; }
+#syncMeter { display: block; width: 100%; height: 7px; margin: 10px 0 8px; appearance: none; }
+#syncMeter::-webkit-progress-bar { background: var(--track); border-radius: 5px; }
+#syncMeter::-webkit-progress-value { background: var(--accent); border-radius: 5px; }
+#syncMeter.near-limit::-webkit-progress-value { background: var(--warn); }
+.sync-usage p { margin: 0; }
+#syncWarning { margin-top: 8px; }
 .provider-cards { display: grid; gap: 16px; margin: 18px 0; }
 .pcard { min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
 .pcard.active { border-color: var(--accent); }

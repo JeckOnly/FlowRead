@@ -932,6 +932,42 @@
   "api_on": {
     "message": "開啟"
   },
+  "sync_capacity": {
+    "message": "Chrome 同步空間"
+  },
+  "sync_hint": {
+    "message": "僅同步詞彙水平、熟詞本和生詞本。跨裝置使用需在 Chrome 中啟用擴充功能同步。"
+  },
+  "sync_full": {
+    "message": "超過同步容量，詞表修改已保留在本機。請先匯出 JSON，再精簡詞表。"
+  },
+  "sync_failed": {
+    "message": "暫時無法讀寫同步空間，已保留本機資料。請稍後重試。"
+  },
+  "sync_incomplete": {
+    "message": "正在等待完整的同步資料，本機詞表暫未替換。"
+  },
+  "sync_retry": {
+    "message": "重試"
+  },
+  "sync_draft": {
+    "message": "請先儲存正在編輯的詞表。"
+  },
+  "sync_changed": {
+    "message": "詞表已在別處更新。草稿已保留，重新整理可檢視最新詞表。"
+  },
+  "sync_conflict": {
+    "message": "用目前草稿覆蓋其他地方更新的詞表？"
+  },
+  "import_json": {
+    "message": "匯入 JSON"
+  },
+  "import_confirm": {
+    "message": "合併 {0} 個熟詞和 {1} 個生詞到現有詞表並同步？重複詞以生詞本為準。"
+  },
+  "import_failed": {
+    "message": "匯入失敗，請檢查 FlowRead 詞表 JSON 檔案和本機剩餘空間。"
+  },
   "api_up": {
     "message": "上移 {0}"
   },

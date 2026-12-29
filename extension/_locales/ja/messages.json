@@ -932,6 +932,42 @@
   "api_on": {
     "message": "オン"
   },
+  "sync_capacity": {
+    "message": "Chrome 同期容量"
+  },
+  "sync_hint": {
+    "message": "語彙レベルと単語帳のみ同期します。複数の端末で使うには Chrome の拡張機能の同期を有効にしてください。"
+  },
+  "sync_full": {
+    "message": "同期容量を超えました。変更は端末に保存されています。JSON を書き出してから単語を減らしてください。"
+  },
+  "sync_failed": {
+    "message": "同期できません。端末のデータは保持されています。後でもう一度お試しください。"
+  },
+  "sync_incomplete": {
+    "message": "同期データが揃うまで端末の単語帳を保持します。"
+  },
+  "sync_retry": {
+    "message": "再試行"
+  },
+  "sync_draft": {
+    "message": "先に編集を保存してください。"
+  },
+  "sync_changed": {
+    "message": "別の場所で更新されました。下書きは残っています。再読み込みで最新の単語帳を表示できます。"
+  },
+  "sync_conflict": {
+    "message": "更新された単語帳を下書きで上書きしますか？"
+  },
+  "import_json": {
+    "message": "JSON を読み込む"
+  },
+  "import_confirm": {
+    "message": "既知 {0} 語と学習中 {1} 語を統合して同期しますか？重複時は学習中を優先します。"
+  },
+  "import_failed": {
+    "message": "読み込みに失敗しました。FlowRead の JSON と端末の空き容量を確認してください。"
+  },
   "api_up": {
     "message": "{0} を上へ"
   },

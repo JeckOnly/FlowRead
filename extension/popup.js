@@ -1,5 +1,5 @@
 import { apiRoute } from './lib/api-profiles.js';
-import { PRESETS, getSettings, sliderToLevel, levelToSlider } from './lib/settings.js';
+import { DEFAULTS, PRESETS, getSettings, sliderToLevel, levelToSlider } from './lib/settings.js';
 import { initI18n, applyI18n, t, tNodes, presetName } from './lib/i18n.js';
 import { DEFAULT_MATCHES, matchesAny, originPattern } from './lib/sites.js';
 import { formatLevel, setRange, updateModeSamples } from './lib/ui.js';
@@ -154,5 +154,12 @@ $('counts').addEventListener('click', async () => {
 });
 $('openOptions').addEventListener('click', () => { chrome.runtime.openOptionsPage(); window.close(); });
 
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !['level', 'knownWords', 'learningWords'].some((key) => key in changes)) return;
+  for (const key of ['level', 'knownWords', 'learningWords']) {
+    if (key in changes) S[key] = changes[key].newValue ?? DEFAULTS[key];
+  }
+  render();
+});
 render();
 renderAI();

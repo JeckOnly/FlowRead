@@ -159,7 +159,23 @@
 
   <section class="panel" id="lists" hidden>
     <div class="section-head"><h2 data-i18n="lists_h">熟词本 / 生词本</h2>
-      <div class="row"><button class="btn" id="exportLists" data-i18n="export_json">导出 JSON</button></div>
+      <div class="row wrap">
+        <input type="file" id="wordFile" accept=".json,application/json" hidden>
+        <button class="btn" id="importLists" data-i18n="import_json">导入 JSON</button>
+        <button class="btn" id="exportLists" data-i18n="export_json">导出 JSON</button>
+      </div>
+    </div>
+    <div class="sync-usage">
+      <div class="row between wrap">
+        <label for="syncMeter" data-i18n="sync_capacity">Chrome 同步空间</label>
+        <output id="syncUsage" for="syncMeter"></output>
+      </div>
+      <progress id="syncMeter"></progress>
+      <p class="muted small" data-i18n="sync_hint"></p>
+      <div class="row wrap" id="syncWarning" hidden>
+        <span class="status warn" role="status" id="syncIssue"></span>
+        <button class="btn link" id="syncRetry" data-i18n="sync_retry">重试</button>
+      </div>
     </div>
     <p class="muted small" data-i18n="lists_desc">每行一个词（原形）。修改后点「保存」，已打开的页面立即生效。</p>
     <div class="lists">

@@ -1,3 +1,4 @@
+import { mergeLists, validWords } from './lib/vocabulary-sync.js';
 import { initApiOptions } from './lib/api-options.js';
 import {
   CHATGPT_EFFORTS, DEFAULTS, GLOSS_COLORS, PRESETS, LEVEL_MIN, LEVEL_MAX, getSettings, sliderToLevel, levelToSlider, normalizeWordList,
@@ -381,7 +382,41 @@ call('lookup', { tokens: ['tariff'] }).then((r) => {
 
 // ---------------- 词表 ----------------
 
+async function renderSyncUsage() {
+  const meter = $('syncMeter');
+  const area = chrome.storage.sync;
+  const limit = area.QUOTA_BYTES;
+  const [used, { vocabularyIssue }] = await Promise.all([
+    area.getBytesInUse(null).catch(() => null), chrome.storage.local.get('vocabularyIssue'),
+  ]);
+  const issue = used === null ? 'failed' : vocabularyIssue;
+  if (used !== null) {
+    meter.max = limit;
+    meter.value = used;
+    meter.classList.toggle('near-limit', used >= limit * 0.9 || issue === 'full');
+    $('syncUsage').textContent = (used / 1024).toFixed(2) + ' / ' + (limit / 1024) + ' KB';
+    $('syncUsage').title = used + ' / ' + limit + ' B';
+  }
+  $('syncWarning').hidden = !issue;
+  $('syncIssue').textContent = issue ? t('sync_' + issue) : '';
+}
+renderSyncUsage();
+$('syncRetry').addEventListener('click', async () => {
+  $('syncRetry').disabled = true;
+  try {
+    await call('retryVocabularySync');
+    await renderSyncUsage();
+  } finally {
+    $('syncRetry').disabled = false;
+  }
+});
+
+let editingLists = false, listsChanged = false;
+for (const input of [$('knownList'), $('learningList')]) {
+  input.addEventListener('input', () => { editingLists = true; });
+}
 function renderLists() {
+  editingLists = listsChanged = false;
   $('knownList').value = S.knownWords.join('\n');
   $('learningList').value = S.learningWords.join('\n');
   knownCountEl.textContent = S.knownWords.length;
@@ -389,6 +424,7 @@ function renderLists() {
 }
 renderLists();
 $('saveLists').addEventListener('click', async () => {
+  if (listsChanged && !confirm(t('sync_conflict'))) return;
   const learningWords = normalizeWordList($('learningList').value);
   const learnSet = new Set(learningWords);
   // 同一个词不能同时在两本里：以生词本为准
@@ -397,6 +433,26 @@ $('saveLists').addEventListener('click', async () => {
   renderLists();
   setStatus($('listStatus'), t('saved'), 'ok');
   setTimeout(() => setStatus($('listStatus'), ''), 2000);
+});
+// 固定扩展 ID 后可从原版的 JSON 合并词表。只接受词表字段，不导入其他设置。
+$('importLists').addEventListener('click', () => $('wordFile').click());
+$('wordFile').addEventListener('change', async (event) => {
+  const [file] = event.target.files;
+  if (!file) return;
+  event.target.value = '';
+  try {
+    if (file.size > chrome.storage.local.QUOTA_BYTES) throw new Error();
+    const data = JSON.parse(await file.text());
+    if (data?.app !== 'FlowRead' || !validWords(data.knownWords) || !validWords(data.learningWords)) throw new Error();
+    if (editingLists) return setStatus($('listStatus'), t('sync_draft'), 'warn');
+    if (!confirm(t('import_confirm', data.knownWords.length, data.learningWords.length))) return;
+    const current = { knownWords: S.knownWords, learningWords: S.learningWords };
+    const merged = mergeLists(current, { knownWords: data.knownWords, learningWords: data.learningWords });
+    await chrome.storage.local.set(merged);
+    setStatus($('listStatus'), t('saved'), 'ok');
+  } catch {
+    setStatus($('listStatus'), t('import_failed'), 'err');
+  }
 });
 $('exportLists').addEventListener('click', () => {
   const data = { app: 'FlowRead', exportedAt: new Date().toISOString(), knownWords: S.knownWords, learningWords: S.learningWords };
@@ -566,6 +622,7 @@ $('autoAI').addEventListener('change', (e) => save({ autoAI: e.target.checked })
 // ---------------- 外部变化同步 ----------------
 
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' || (area === 'local' && 'vocabularyIssue' in changes)) renderSyncUsage();
   if (area !== 'local') return;
   for (const [k, { newValue }] of Object.entries(changes)) if (k in S) S[k] = newValue ?? DEFAULTS[k];
   if ('chatgptAuth' in changes || 'chatgptLastError' in changes) renderChatGPT();
@@ -579,7 +636,12 @@ chrome.storage.onChanged.addListener((changes, area) => {
     if (key in changes && S[key]) select.value = S[key];
     if (cgCatalog.length && (key in changes || effortKey in changes || testedKeys.length)) renderEffort(row);
   }
-  if ('knownWords' in changes || 'learningWords' in changes) renderLists();
+  if ('knownWords' in changes || 'learningWords' in changes) {
+    if (editingLists) {
+      listsChanged = true;
+      setStatus($('listStatus'), t('sync_changed'), 'warn');
+    } else renderLists();
+  }
   if ('level' in changes) renderLevel();
   if ('enabled' in changes) $('enabled').checked = S.enabled;
   if ('autoAI' in changes) $('autoAI').checked = S.autoAI;
