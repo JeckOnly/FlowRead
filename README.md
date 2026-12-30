@@ -7,10 +7,12 @@ Chrome / Edge 扩展（Manifest V3）：按你的词汇量给英文新闻和视�
 ## 安装
 
 **手动安装**（Chrome / Edge 通用）
-1. [下载源码](https://github.com/JeckOnly/FlowRead/archive/refs/heads/main.zip)并解压，或克隆本仓库。
+1. 下载并解压源码，或克隆本仓库。也可以解压 `dist/flowread-1.2.0.zip`，在第 3 步直接选择解压后包含 `manifest.json` 的目录。
 2. 打开 `chrome://extensions`（Edge 为 `edge://extensions`），开启「开发者模式」。
 3. 点「加载已解压的扩展程序」，选择项目中的 `extension/` 目录。
 4. 首次安装会自动打开设置页。
+
+**查词与隐私**　基础注释在本机完成。配置 AI 后，划选短语或词典未收录的词再点「注」，会直接把选文和上下文发给已选模型。开启「AI 优化注释」后，阅读附近的段落也会自动发送。接口切换时多个服务商可能收到相同文字。详见[隐私政策](PRIVACY.md)，也可在设置的「AI 模型」或「关于」中查看。
 
 ## 词表同步与迁移
 
@@ -24,15 +26,15 @@ FlowRead 会把**词汇水平、熟词本和生词本**写入 `chrome.storage.sy
 ## 界面语言与释义语言
 
 - **界面语言**：简体中文、繁體中文、English、日本語、한국어。默认跟随浏览器，也可以在设置页右上角「界面语言」手动切换，已打开的网页不用刷新就会生效。
-- **释义语言**（设置页「注释样式」→「释义语言」）：中文为内置词典；**日语、韩语释义包不随扩展打包**，第一次选择时才从 GitHub 下载（`https://raw.githubusercontent.com/JeckOnly/FlowRead/main/glosspacks/`），按 `index.json` 里的 sha256 校验后缓存在 IndexedDB，之后离线可用。浏览器语言为日语 / 韩语时，首次安装会自动下载对应的包。
+- **释义语言**（设置页「注释样式」→「释义语言」）　中文、日语、韩语词典随扩展安装和更新，可随时离线切换。首次安装时，浏览器界面为日语或韩语会默认使用对应释义，其余默认中文。更新不会覆盖已选语言。旧版下载的词典缓存不再使用。
 - 判断哪些词是生词，始终用英文词频；释义包只决定显示什么释义。包里没有的词照样加下划线，词卡提示可以用 AI 解释。AI 解释和 AI 释义跟随释义语言输出。界面为繁体、释义为中文时，AI 输出繁體中文。
 
 | 释义包 | 大小 | 词数 | 覆盖率（词频前 2 万） |
 |---|---|---|---|
-| 日语 `glosspacks/ja/` | 0.68 MB | 16,591 | 71% |
-| 韩语 `glosspacks/ko/` | 0.46 MB | 12,626 | 56% |
+| 日语 `extension/glosspacks/ja/` | 0.68 MB | 16,591 | 71% |
+| 韩语 `extension/glosspacks/ko/` | 0.46 MB | 12,626 | 56% |
 
-释义包由英文维基词典里日语、韩语词条的英文释义**反查**生成（例如 関税 的释义是 "tariff; customs duty"，于是 tariff → 関税），许可为 CC BY-SA 4.0，见 [glosspacks/LICENSE.md](glosspacks/LICENSE.md)。重新生成：
+释义包由英文维基词典里日语、韩语词条的英文释义**反查**生成（例如 関税 的释义是 "tariff; customs duty"，于是 tariff → 関税），许可为 CC BY-SA 4.0，见 [extension/glosspacks/LICENSE.md](extension/glosspacks/LICENSE.md)。重新生成：
 
 ```bash
 mkdir -p /tmp/wikt && cd /tmp/wikt
@@ -42,7 +44,7 @@ cd - && python3 -I tools/build_gloss_pack.py ja /tmp/wikt/kaikki.org-dictionary-
 python3 -I tools/build_gloss_pack.py ko /tmp/wikt/kaikki.org-dictionary-Korean.jsonl
 ```
 
-脚本会更新 `glosspacks/index.json`（版本、大小、sha256、覆盖率），推送到 main 分支后，用户在设置里点「检查更新」即可拿到新包。反查质量的已知问题：极常用词有时会挑到少见的义项（如 go → 碁），这些词一般远低于生词阈值，基本不会被注释；词卡里会列出最多 3 个候选。
+脚本会更新 `extension/glosspacks/index.json` 中的版本、大小、SHA-256、词条数和覆盖率。发布新版扩展时一并分发词典。常用词的反查结果可能包含少见义项，词卡最多列出三个候选。
 
 - 文案总表：[tools/i18n_table.py](tools/i18n_table.py)，key 对应（简体, 繁體, English），日语、韩语在同一文件的 `JA` / `KO` 里；生成时校验五种语言 key 和占位符一致。改完后运行 `python3 -I tools/i18n_table.py`，生成 `extension/_locales/*/messages.json`。
 - 运行时：[extension/lib/i18n.js](extension/lib/i18n.js) 直接读取 messages.json，以支持手动切换（`chrome.i18n` 只能跟随浏览器）。页面用 `data-i18n` / `data-i18n-title` / `data-i18n-aria` 标注；content script 从后台取当前语言的文案。
@@ -105,7 +107,7 @@ python3 -I tools/build_dict.py /tmp/ecdict.csv /tmp/cmudict.dict
 
 ```bash
 npm install
-npm test                                  # 20 个端到端测试，约 1 分钟
+npm test                                  # 在临时浏览器配置中运行端到端测试
 HEADED=1 npm test                         # 有界面运行
 node tools/smoke-real-sites.js /tmp/out   # 真实站点检查，输出截图和 report.json
 ```
@@ -190,7 +192,7 @@ node tools/smoke-real-sites.js /tmp/out   # 真实站点检查，输出截图和
 
 另外，Title Case 标题（NYT 风格）里的词按普通词判断。少量新闻高频、又恰好是普通英文词的人名（trump、pence、barr、xi）写死在 `NAME_HINTS` 里。
 
-**OAuth 回调拦截**：用 declarativeNetRequest 动态规则把 `http://127.0.0.1:14551/auth/callback?…` 重定向到 `callback.html`。规则只在登录过程中存在，登录完成后移除。另外用 webNavigation 的 `onBeforeNavigate` 和 `onErrorOccurred` 兜底，按 `state` 去重。两条路径都有单独的测试。
+**OAuth 回调拦截**：用 declarativeNetRequest 动态规则把 `http://127.0.0.1:14551/auth/callback?…` 重定向到 `callback.html`。处理完最后一个待处理的授权回调后，扩展会尝试移除规则。若直接关闭授权页而未收到回调，规则可能保留。另外用 webNavigation 的 `onBeforeNavigate` 和 `onErrorOccurred` 兜底，按 `state` 去重。两条路径都有单独的测试。
 
 ## 与需求文档不同的地方
 
@@ -207,7 +209,7 @@ node tools/smoke-real-sites.js /tmp/out   # 真实站点检查，输出截图和
 ## 已知限制
 
 - **AI 优化注释的效果没有用真实模型验证过**：测试里由 mock 返回固定结果，只验证了请求格式、取舍、渲染和缓存逻辑。提示词对真实模型的取舍效果（漏注 / 多注）需要接上你的 Key 后实际看看。
-- **真实的 ChatGPT 登录没有实测**：所有 OAuth 测试都跑在 mock 上，按官方文档的参数和行为编写。这个功能还处于 preview 阶段，文档没有说明是否支持浏览器扩展；第一次用真实账号登录时，最可能出问题的是授权页对动态注册或回调的校验。
+- **ChatGPT 登录**已通过真实账号手动验证。自动化测试使用本地模拟服务，不使用真实凭据。
 - **YouTube 真实字幕**：YouTube 会给自动化浏览器返回空字幕文件（0 字节），所以真实字幕只能手动验证。字幕逻辑已用仿 YouTube 字幕结构的本地页面测过；真实播放器里确实有代码依赖的 `ytp-caption-window-container`。
 - **NYT 和 Reuters**：它们对自动化浏览器显示"Verifying the device"人机验证，所以只用仿照它们 DOM 结构的本地页面做了测试，真实页面需要你手动验证。BBC 和 The Guardian 的真实文章页已检查：导航、页脚、代码块零注释，词卡正常，点链接里的词不会跳转。
 - 「词上方小字」模式会增大有注释那几行的行高，这是 `<ruby>` 本身的特性；介意的话可以选「词后括注」或「只加下划线」。
@@ -217,6 +219,8 @@ node tools/smoke-real-sites.js /tmp/out   # 真实站点检查，输出截图和
 
 ## 打包与上架
 
+隐私政策以 [PRIVACY.md](PRIVACY.md) 为准。修改后运行 `python3 -I tools/build_privacy.py`，生成 [extension/privacy.html](extension/privacy.html)。扩展直接在「关于」中显示这份本地页面的正文。它也可单独部署到公开的 HTTPS 网址，供商店隐私政策字段使用。发布时保持两个版本同步。
+
 打包需要 Python 3.9+ 和 Node.js 18+，无需安装第三方依赖。脚本直接读取当前 `extension/` 目录，包含尚未提交的改动和新增文件，跳过隐藏文件和隐藏目录。请先移走与发布无关的文件。
 
 ```bash
@@ -225,7 +229,7 @@ python3 tests/test_package.py   # 在临时目录中运行打包回归测试
 node store/make-assets.mjs      # 重新生成商店截图与宣传图（store/assets/）
 ```
 
-脚本会检查文件保护头、JSON 和 JavaScript 语法、清单引用的资源，并回读 ZIP 逐文件比对。校验通过后才替换同版本的旧包。若打包失败，请修复报错后重新运行，避免误传旧包。
+脚本会检查文件保护头、JSON 和 JavaScript 语法、清单引用的资源、本地政策页、释义包许可及词典校验值，并回读 ZIP 逐文件比对。校验通过后才替换同版本的旧包。若打包失败，请修复报错后重新运行，避免误传旧包。
 
 商店后台要填的各项内容（说明、权限理由、数据使用声明、隐私政策网址）：
 - Chrome 应用商店：[store/listing.md](store/listing.md)

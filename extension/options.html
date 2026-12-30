@@ -87,11 +87,6 @@
       <select id="glossLanguage" aria-describedby="glossLangDesc"></select>
     </div>
     <p id="glossLangDesc" class="muted small" data-i18n="gloss_lang_desc"></p>
-    <div class="row wrap">
-      <button class="btn" id="packUpdate" type="button" data-i18n="pack_update" hidden>检查更新</button>
-      <button class="btn link small" id="packDelete" type="button" data-i18n="pack_delete" hidden>删除已下载的释义包</button>
-    </div>
-    <div class="status small" id="packStatus" role="status"></div>
     <p class="muted small note" data-i18n="display_desc"></p>
   </section>
 
@@ -187,7 +182,7 @@
 
   <section class="panel" id="ai" hidden>
     <h2 data-i18n="ai_h">大模型</h2>
-    <p class="muted small" data-i18n="ai_desc">用于词卡里的「AI 语境解释」和可选的 AI 优化注释。两种接入方式任选其一。</p>
+    <p class="small"><span data-i18n="ai_desc">AI 解释会将词语、上下文和词汇水平发送给你选择的服务商。配置后，划选短语或未收录的词并点「注」会直接请求 AI 解释。</span> <a href="#privacy" data-i18n="privacy_policy">隐私政策</a></p>
     <div class="provider-cards">
       <div class="pcard" id="pcard-apikey">
         <label class="pcard-head"><input type="radio" name="provider" value="apikey"> <span data-i18n="apikey_head">使用 API Key（OpenAI 兼容接口）</span></label>
@@ -221,7 +216,7 @@
             <div class="field"><label for="apiBase" data-i18n="api_base">接口地址</label><input type="url" id="apiBase" placeholder="https://api.openai.com/v1" spellcheck="false"></div>
             <div class="field"><label for="apiKey">API Key</label>
               <div class="key-row"><input type="password" id="apiKey" placeholder="sk-…" autocomplete="off" spellcheck="false"><button class="btn" id="toggleKey" type="button" data-i18n="show">显示</button></div>
-              <div class="small muted" style="margin-top:4px" data-i18n="api_key_note">只保存在本机（chrome.storage.local），不会同步，也不会发给接口地址以外的任何服务。</div>
+              <div class="small muted" style="margin-top:4px" data-i18n="api_key_note">密钥保存在本机，不参与同步，仅发给对应接口。请使用可信的 HTTPS 地址，HTTP 会明文传输密钥和文字。</div>
             </div>
             <div class="field"><label for="apiModel" data-i18n="model">模型</label>
               <div class="model-row">
@@ -255,7 +250,7 @@
       <div class="pcard" id="pcard-chatgpt">
         <label class="pcard-head"><input type="radio" name="provider" value="chatgpt"> <span data-i18n="chatgpt_head">使用 ChatGPT 账号（消耗 Plus / Pro 套餐用量）</span></label>
         <div id="cgSignedOut">
-          <p class="muted small" data-i18n="chatgpt_desc">登录后，AI 解释会计入你的 ChatGPT 套餐用量，无需 API Key。登录与授权在 OpenAI 页面完成，FlowRead 不会看到你的密码。</p>
+          <p class="muted small" data-i18n="chatgpt_desc">在 OpenAI 页面授权后，AI 请求计入套餐用量。再次登录时可能向 OpenAI 发送上次的邮箱和 ID 令牌作为提示。退出后仍保留邮箱和账号标识。</p>
           <div class="row wrap">
             <button class="btn dark" id="cgLogin" type="button">Continue with ChatGPT</button>
             <button class="btn link small" id="cgLoginOther" type="button" hidden data-i18n="login_other">使用其他账号登录</button>
@@ -298,7 +293,7 @@
 
     <h3 data-i18n="auto_h">AI 优化注释（语境释义 + 难度分级）</h3>
     <div class="row between">
-      <span class="grow" data-i18n="auto_desc">读到哪段，就让模型按你的词汇水平重新判断这一段该注释什么。</span>
+      <span class="grow" data-i18n="auto_desc">开启后，阅读时会自动把附近段落、候选生词和词汇水平发送给所选 AI 服务。</span>
       <label class="switch"><input type="checkbox" id="autoAI" data-i18n-aria="auto_h" aria-label="AI 优化注释"><span></span></label>
     </div>
     <ul class="muted small" style="margin:6px 0 0; padding-left:18px">
@@ -312,7 +307,12 @@
 
   <section class="panel" id="about" hidden>
     <h2 data-i18n="about_h">关于</h2>
-    <p class="small muted" id="aboutText">离线词典基于 <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">ECDICT</a>（MIT 许可）精简生成。朗读使用浏览器自带的语音合成。</p>
+    <p class="small muted" id="aboutText">离线词典基于 <a href="data/LICENSE-ECDICT.txt" target="_blank" rel="noopener">ECDICT</a>（MIT 许可）精简生成。朗读使用浏览器自带的语音合成。</p>
+    <p class="small"><a href="data/LICENSE-CMUdict.txt" target="_blank" rel="noopener">CMUdict</a> · <a href="glosspacks/LICENSE.md" target="_blank" rel="noopener">Wiktionary · CC BY-SA 4.0</a></p>
+    <div id="privacy" class="note">
+      <h3 data-i18n="privacy_policy">隐私政策</h3>
+      <a class="small" href="privacy.html" data-i18n="privacy_policy">隐私政策</a>
+    </div>
   </section>
   </main>
 </div>

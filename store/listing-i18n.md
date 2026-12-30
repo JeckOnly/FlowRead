@@ -1,6 +1,6 @@
 # 商店介绍：English / 繁體中文 / 日本語 / 한국어
 
-名称和简短说明来自 `_locales/*/messages.json`，上传 1.0.2 后两个商店会自动按语言显示。下面是各语言的「详细说明」：在 Chrome 后台「商品详情」右上角切换语言后粘贴；在 Edge 的「Store listings」里点「Add languages」后粘贴。简体中文仍用 [listing.md](listing.md) 里的版本。
+名称和简短说明来自 `_locales/*/messages.json`，上传扩展包后两个商店会自动按语言显示。下面是各语言的「详细说明」：在 Chrome 后台「商品详情」右上角切换语言后粘贴；在 Edge 的「Store listings」里点「Add languages」后粘贴。简体中文仍用 [listing.md](listing.md) 里的版本。
 
 ---
 
@@ -13,7 +13,7 @@ Runs by default on major English news and video sites: CNN, NBC News, CNBC, Reut
 
 [Glosses matched to your level]
 • Pick a level (junior high to GRE) or slide to any value; a 40-word quiz estimates your vocabulary
-• Three display styles: small text above the word, in brackets, or underline only; each word is glossed once per paragraph
+• Choose small text above or below the word, brackets or an underline; each word is glossed once per paragraph
 • Understands word forms (tariffs → tariff, went → go) and skips names, acronyms, navigation, code and input fields
 • Known and learning lists: mark a word as known and it's never glossed again; learning words are always glossed
 
@@ -28,10 +28,12 @@ Runs by default on major English news and video sites: CNN, NBC News, CNBC, Reut
 • Connect with any OpenAI-compatible API key, or sign in with your ChatGPT account (uses your Plus / Pro plan)
 
 [Interface and gloss languages]
-Interface: 简体中文, 繁體中文, English, 日本語, 한국어. Glosses are in Chinese by default; Japanese and Korean gloss packs (from Wiktionary, CC BY-SA 4.0) download on demand, under 1 MB each, and then work offline.
+The interface supports Simplified Chinese, Traditional Chinese, English, Japanese and Korean. Chinese, Japanese and Korean dictionaries work offline and update with the extension. Japanese and Korean glosses come from Wiktionary (CC BY-SA 4.0).
 
 [Privacy]
-The dictionary works offline. The developer runs no servers and collects no data; text is sent only to the AI provider you choose, and only when you use AI features. Open source: github.com/JeckOnly/FlowRead
+Basic glosses work offline. Browser extension sync can sync your vocabulary level and both word lists.
+With AI configured, requesting an explanation or clicking 注 for a selected phrase or a word missing from the dictionary sends the text, context and vocabulary level to your chosen provider. AI-optimized glosses automatically send nearby paragraphs and candidate words when enabled. On failure or rate limits, multiple selected providers may receive the same text and charge separately. ChatGPT fallback is off by default. The developer does not receive this page text.
+Read the full privacy policy offline in Settings → About.
 
 ---
 
@@ -45,7 +47,7 @@ The dictionary works offline. The developer runs no servers and collects no data
 
 【依程度註釋生詞】
 • 詞彙程度可選：國中／高中／四級／六級／考研／雅思托福／專八／GRE，也可用滑桿自由調整；提供 40 詞小測驗，幫你估算詞彙量
-• 註釋方式三選一：詞上方小字、詞後括註、只加底線；同一段中同一個詞只在第一次出現時顯示釋義
+• 註釋方式可選詞上方小字、詞下方小字、詞後括註或只加底線；同一段中同一個詞只在第一次出現時顯示釋義
 • 自動還原詞形（tariffs → tariff、went → go），自動略過人名地名、縮寫、導覽列、程式碼和輸入框
 • 熟詞本、生詞本：點「我認識這個詞」後不再註釋；加入生詞本的詞一律註釋
 
@@ -61,10 +63,12 @@ The dictionary works offline. The developer runs no servers and collects no data
 • 介面為繁體中文時，AI 釋義也以繁體中文輸出（離線詞典為簡體）
 
 【介面語言與釋義語言】
-介面：简体中文、繁體中文、English、日本語、한국어。釋義預設為中文；日語、韓語釋義包（來自維基詞典，CC BY-SA 4.0）在選擇時才下載，每個不到 1 MB，之後可離線使用。
+介面支援簡體中文、繁體中文、英文、日文和韓文。中文、日語及韓語詞典均已內建，可離線切換，隨擴充功能更新。日語及韓語釋義來自維基詞典（CC BY-SA 4.0）。
 
 【隱私】
-離線詞典，不連網也能註釋。開發者不經營伺服器、不蒐集任何資料；只有在你使用 AI 功能時，相關文字才會直接傳送到你自己選擇的模型服務。開放原始碼：github.com/JeckOnly/FlowRead
+基本註釋在本機完成。開啟瀏覽器擴充功能同步後，詞彙程度和兩個詞本會跨裝置同步。
+設定 AI 後，點「AI 語境解釋」或選取片語、詞典未收錄的詞再點「注」，會直接將詞語、上下文與詞彙程度傳給所選服務商。開啟 AI 優化註釋後，也會自動傳送附近段落與候選詞。失敗或受限時，多個已選服務商可能收到相同文字並分別計費。預設不會自動切換至 ChatGPT。開發者不會收到這些網頁文字。
+可在「設定 → 關於」離線閱讀完整隱私權政策。
 
 ---
 
@@ -77,12 +81,12 @@ CNN、NBC News、CNBC、Reuters、BBC、Google ニュース、ウォール・ス
 
 【レベルに合わせた注釈】
 • 語彙レベルはプリセットから選ぶか、スライダーで自由に調整。40 語テストで語彙数を推定できます
-• 表示方法は 3 種類：単語の上に小さく／括弧で／下線のみ。同じ段落では最初の 1 回だけ訳を表示
+• 表示方法は単語の上または下に小さく表示、括弧付き、下線のみから選択。同じ段落では最初の 1 回だけ訳を表示
 • 語形変化を認識し（tariffs → tariff、went → go）、人名・略語・ナビゲーション・コード・入力欄は除外
 • 既知リスト・学習リストで注釈の対象を調整
 
 【訳語の言語：日本語に対応】
-• 訳語の言語に「日本語」を選ぶと、日本語の訳語パック（約 0.7 MB）を初回だけダウンロードし、その後はオフラインで使えます
+• 中国語・日本語・韓国語の辞書を内蔵しています。オフラインで切り替えられ、拡張機能と一緒に更新されます。
 • 訳語はウィクショナリー（CC BY-SA 4.0）由来。中国語訳も内蔵しています
 
 【単語カード：訳語・米音 IPA・発音】
@@ -99,7 +103,9 @@ CNN、NBC News、CNBC、Reuters、BBC、Google ニュース、ウォール・ス
 简体中文、繁體中文、English、日本語、한국어
 
 【プライバシー】
-辞書はオフラインで動作します。開発者はサーバーを運営せず、データを一切収集しません。AI 機能を使うときだけ、関連するテキストがあなたの選んだ AI サービスに直接送信されます。オープンソース：github.com/JeckOnly/FlowRead
+基本の注釈は端末内で処理します。拡張機能の同期を有効にすると、語彙レベルと両方の単語リストが同期されます。
+AI の設定後、解説を依頼したときや、フレーズや辞書にない単語を選んで「注」を押したときに、語句、前後の文、語彙レベルを選択したサービスに送信します。AI 注釈を有効にすると周辺の段落と候補語も自動送信します。エラーや利用制限で接続先が切り替わると、同じ文章が複数のサービスに送られ個別に課金される場合があります。ChatGPT への自動切り替えは初期設定では無効です。開発者はこれらの文章を受け取りません。
+プライバシーポリシーは設定画面の「このアプリについて」でオフラインでも確認できます。
 
 ---
 
@@ -112,12 +118,12 @@ CNN, NBC News, CNBC, Reuters, BBC, Google 뉴스, 월스트리트저널, YouTube
 
 【수준에 맞춘 주석】
 • 어휘 수준은 프리셋에서 고르거나 슬라이더로 조절하고, 40단어 테스트로 어휘량을 추정할 수 있습니다
-• 표시 방식 3가지: 단어 위에 작게 / 괄호 / 밑줄만. 같은 문단에서는 처음 한 번만 뜻을 표시
+• 단어 위나 아래에 작은 글씨, 괄호 또는 밑줄로 표시. 같은 문단에서는 처음 한 번만 뜻을 표시
 • 어형 변화를 인식하고(tariffs → tariff, went → go) 인명·약어·메뉴·코드·입력창은 건너뜁니다
 • 아는 단어 / 학습 목록으로 주석 대상을 조절
 
 【뜻풀이 언어: 한국어 지원】
-• 뜻풀이 언어로 「한국어」를 고르면 한국어 뜻풀이 팩(약 0.5 MB)을 처음 한 번만 내려받고, 이후에는 오프라인으로 사용합니다
+• 중국어, 일본어, 한국어 사전이 내장되어 있습니다. 오프라인으로 전환할 수 있으며 확장 프로그램과 함께 업데이트됩니다.
 • 뜻풀이는 위키낱말사전(CC BY-SA 4.0) 데이터입니다. 중국어 뜻풀이도 내장되어 있습니다
 
 【단어 카드: 뜻·미국식 IPA·발음】
@@ -134,4 +140,6 @@ CNN, NBC News, CNBC, Reuters, BBC, Google 뉴스, 월스트리트저널, YouTube
 简体中文, 繁體中文, English, 日本語, 한국어
 
 【개인정보】
-사전은 오프라인으로 작동합니다. 개발자는 서버를 운영하지 않으며 어떤 데이터도 수집하지 않습니다. AI 기능을 쓸 때만 관련 텍스트가 사용자가 고른 AI 서비스로 직접 전송됩니다. 오픈 소스: github.com/JeckOnly/FlowRead
+기본 주석은 기기에서 처리됩니다. 브라우저 확장 프로그램 동기화를 켜면 어휘 수준과 두 단어 목록이 동기화됩니다.
+AI 설정 후 설명을 요청하거나 구문이나 사전에 없는 단어를 선택하고 「注」를 누르면 선택한 서비스에 단어, 문맥, 어휘 수준이 전송됩니다. AI 주석을 켜면 주변 문단과 후보 단어도 자동으로 전송됩니다. 오류나 요청 제한으로 서비스가 전환되면 여러 제공업체가 같은 텍스트를 받아 각각 요금을 청구할 수 있습니다. ChatGPT로 자동 전환하는 기능은 기본적으로 꺼져 있습니다. 개발자는 이 웹페이지 내용을 받지 않습니다.
+설정의 정보 메뉴에서 개인정보 처리방침을 오프라인으로 읽을 수 있습니다.

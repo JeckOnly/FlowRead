@@ -1,5 +1,5 @@
 // 离线词典（ECDICT 精简版）：懒加载为 Map，提供词形还原与批量查询
-// 生词判断始终用英文词频；释义语言为日语 / 韩语时，释义改用按需下载的释义包（lib/glosspack.js）。
+// 生词判断始终用英文词频；释义语言为日语 / 韩语时，释义改用按需加载的内置释义包（lib/glosspack.js）。
 
 import { packMap } from './glosspack.js';
 
@@ -125,7 +125,7 @@ function infoFor(token) {
   };
 }
 
-// 当前释义语言的释义包；中文或尚未下载时返回 null（用内置中文释义）
+// 当前释义语言的释义包；中文或读取失败时使用内置中文释义
 async function currentPack() {
   const { glossLanguage = 'zh' } = await chrome.storage.local.get('glossLanguage');
   if (glossLanguage === 'zh') return null;

@@ -204,7 +204,7 @@
     "message": "FlowRead 词卡"
   },
   "sel_title": {
-    "message": "查看释义（FlowRead）"
+    "message": "查看释义。查不到时，点「注」会将选文和上下文发送给已配置的 AI。"
   },
   "sel_label": {
     "message": "注"
@@ -519,7 +519,7 @@
     "message": "大模型"
   },
   "ai_desc": {
-    "message": "用于词卡里的「AI 语境解释」和可选的 AI 优化注释。两种接入方式任选其一。"
+    "message": "AI 解释会将词语、上下文和词汇水平发送给你选择的服务商。配置后，划选短语或未收录的词并点「注」会直接请求 AI 解释。"
   },
   "apikey_head": {
     "message": "使用 API Key（OpenAI 兼容接口）"
@@ -528,7 +528,7 @@
     "message": "接口地址"
   },
   "api_key_note": {
-    "message": "只保存在本机（chrome.storage.local），不会同步，也不会发给接口地址以外的任何服务。"
+    "message": "密钥保存在本机，不参与同步，仅发给对应接口。请使用可信的 HTTPS 地址，HTTP 会明文传输密钥和文字。"
   },
   "show": {
     "message": "显示"
@@ -546,7 +546,7 @@
     "message": "使用 ChatGPT 账号（消耗 Plus / Pro 套餐用量）"
   },
   "chatgpt_desc": {
-    "message": "登录后，AI 解释会计入你的 ChatGPT 套餐用量，无需 API Key。登录与授权在 OpenAI 页面完成，FlowRead 不会看到你的密码。"
+    "message": "在 OpenAI 页面授权后，AI 请求计入套餐用量。再次登录时可能向 OpenAI 发送上次的邮箱和 ID 令牌作为提示。退出后仍保留邮箱和账号标识。"
   },
   "login_other": {
     "message": "使用其他账号登录"
@@ -582,7 +582,7 @@
     "message": "AI 优化注释（语境释义 + 难度分级）"
   },
   "auto_desc": {
-    "message": "读到哪段，就让模型按你的词汇水平重新判断这一段该注释什么。"
+    "message": "开启后，阅读时会自动把附近段落、候选生词和词汇水平发送给所选 AI 服务。"
   },
   "auto_li1": {
     "message": "释义按上下文给出，不再只是词典的第一个义项；"
@@ -609,7 +609,7 @@
     "message": "释义语言"
   },
   "gloss_lang_desc": {
-    "message": "注释和词卡里用哪种语言解释英文词。中文为内置词典；日语、韩语释义包在第一次选择时从 GitHub 下载（约 0.5～1 MB），之后离线可用。"
+    "message": "中文、日语、韩语词典均已内置，可离线切换，随扩展版本更新。"
   },
   "gloss_zh": {
     "message": "中文（内置）"
@@ -619,33 +619,6 @@
   },
   "gloss_ko": {
     "message": "韩语"
-  },
-  "pack_downloading": {
-    "message": "正在下载{0}释义包…"
-  },
-  "pack_ready": {
-    "message": "{0}释义包已就绪：{1} 个词，{2}，版本 {3}"
-  },
-  "pack_update": {
-    "message": "检查更新"
-  },
-  "pack_delete": {
-    "message": "删除已下载的释义包"
-  },
-  "pack_deleted": {
-    "message": "已删除，释义语言改回中文。"
-  },
-  "pack_failed": {
-    "message": "下载失败，仍使用原来的释义语言。{0}"
-  },
-  "pack_network": {
-    "message": "无法下载释义包（{0}），请检查网络后重试。"
-  },
-  "pack_checksum": {
-    "message": "释义包校验失败（文件不完整或已被修改），请重试。"
-  },
-  "pack_unknown": {
-    "message": "没有 {0} 释义包"
   },
   "no_gloss": {
     "message": "释义包里暂时没有这个词的{0}释义，可以点「AI 语境解释」。"
@@ -835,6 +808,12 @@
   },
   "empty_reply": {
     "message": "模型没有返回内容"
+  },
+  "privacy_policy": {
+    "message": "隐私政策"
+  },
+  "auto_privacy": {
+    "message": "自动发送附近段落给所选 AI 服务"
   },
   "api_annotation": {
     "message": "AI 注释"

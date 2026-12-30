@@ -139,7 +139,9 @@ test.describe('A. API Key 方式', () => {
     await page.mouse.down();
     await page.mouse.move(box.x2, box.y, { steps: 6 });
     await page.mouse.up();
-    await page.locator('inkling-ui .sel').click();
+    const lookup = page.locator('inkling-ui .sel');
+    await expect(lookup).toHaveAttribute('title', /上下文.*AI/);
+    await lookup.click();
     const card = cardLocator(page);
     await expect(card.locator('.word')).toHaveText('went to the market');
     await expect(card.locator('.ai')).toHaveAttribute('data-state', 'done');

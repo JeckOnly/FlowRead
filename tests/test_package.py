@@ -1,6 +1,7 @@
 """Regression tests for tools/package.sh. Run with python3 tests/test_package.py."""
 
 import json
+import runpy
 import subprocess
 import tempfile
 import unittest
@@ -56,14 +57,22 @@ class PackageTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.output.read_bytes(), original)
 
+    def test_privacy_page_matches_policy(self):
+        render = runpy.run_path(str(ROOT / "tools/build_privacy.py"))["render"]
+        self.assertEqual(render(), self.files["privacy.html"].decode())
+
     def test_bad_input_preserves_existing_archive(self):
         self.output.parent.mkdir()
         self.output.write_bytes(b"previous archive")
+        json_pack_path = "glosspacks/" + json.loads(self.files["glosspacks/index.json"])["packs"]["ja"]["file"]
         for name, data in [
             ("content.css", b"%TSD-Header-###%\x00"),
             ("background.js", b"function ("),
             ("manifest.json", b"{"),
             ("popup.html", None),
+            ("privacy.html", None),
+            ("glosspacks/LICENSE.md", None),
+            (json_pack_path, b"truncated"),
         ]:
             with self.subTest(name=name):
                 path = self.source / name

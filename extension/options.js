@@ -49,12 +49,33 @@ $('knownLabel').replaceChildren(tNodes('known_label', knownCountEl));
 $('learningLabel').replaceChildren(tNodes('learning_label', learningCountEl));
 {
   const a = document.createElement('a');
-  a.href = 'https://github.com/skywind3000/ECDICT';
+  a.href = 'data/LICENSE-ECDICT.txt';
   a.target = '_blank';
   a.rel = 'noopener';
   a.textContent = 'ECDICT';
   $('aboutText').replaceChildren(tNodes('about_text', a));
 }
+
+// 只从扩展包读取政策正文，与独立静态页共用一份内容。读取失败时保留本地链接。
+async function showPrivacy() {
+  const response = await fetch(chrome.runtime.getURL('privacy.html'));
+  if (!response.ok) return;
+  const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const sections = [...doc.querySelectorAll('article[lang]')];
+  if (!sections.length) return;
+  const preferred = document.documentElement.lang.startsWith('zh') ? 'zh-CN' : 'en';
+  const panels = sections.map((article) => {
+    const details = document.createElement('details');
+    details.lang = article.lang;
+    details.open = article.lang === preferred;
+    const summary = document.createElement('summary');
+    summary.textContent = article.lang === 'zh-CN' ? '简体中文' : 'English';
+    details.append(summary, document.importNode(article, true));
+    return details;
+  });
+  $('privacy').querySelector('a').replaceWith(...panels);
+}
+showPrivacy().catch(console.error);
 
 async function call(type, extra = {}) {
   const res = await chrome.runtime.sendMessage({ type, ...extra });
@@ -235,59 +256,16 @@ for (const r of document.querySelectorAll('input[name=mode]')) {
 }
 renderPreview();
 
-// ---------------- 释义语言（日语 / 韩语释义包按需从 GitHub 下载） ----------------
+// ---------------- 释义语言（内置词典） ----------------
 
 {
   const sel = $('glossLanguage');
   sel.replaceChildren(new Option(t('gloss_zh'), 'zh'), new Option('日本語', 'ja'), new Option('한국어', 'ko'));
   sel.value = S.glossLanguage;
-  const mb = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-
-  async function renderPacks(note) {
-    const st = await call('packStatus').catch(() => ({}));
-    const cur = S.glossLanguage;
-    const anyPack = Object.values(st).some(Boolean);
-    $('packUpdate').hidden = !st[cur];
-    $('packDelete').hidden = !anyPack;
-    if (note) setStatus($('packStatus'), note.text, note.kind);
-    else if (st[cur]) setStatus($('packStatus'), t('pack_ready', t(`gloss_${cur}`), st[cur].entries.toLocaleString(), mb(st[cur].size), st[cur].version), 'ok');
-    else setStatus($('packStatus'), '');
-  }
-
-  async function fetchPack(lang) {
-    sel.disabled = true;
-    $('packUpdate').disabled = true;
-    setStatus($('packStatus'), t('pack_downloading', t(`gloss_${lang}`)));
-    try {
-      await call('downloadPack', { lang });
-      return true;
-    } catch (e) {
-      await renderPacks({ text: t('pack_failed', e.message), kind: 'err' });
-      return false;
-    } finally {
-      sel.disabled = false;
-      $('packUpdate').disabled = false;
-    }
-  }
-
   sel.addEventListener('change', async () => {
-    const want = sel.value;
-    if (want !== 'zh' && !(await fetchPack(want))) { sel.value = S.glossLanguage; return; }
-    await save({ glossLanguage: want });
-    await renderPacks();
+    await save({ glossLanguage: sel.value });
     renderNear();
   });
-  $('packUpdate').addEventListener('click', async () => {
-    if (await fetchPack(S.glossLanguage)) await renderPacks();
-  });
-  $('packDelete').addEventListener('click', async () => {
-    for (const lang of ['ja', 'ko']) await call('deletePack', { lang });
-    sel.value = 'zh';
-    await save({ glossLanguage: 'zh' });
-    await renderPacks({ text: t('pack_deleted'), kind: 'ok' });
-    renderNear();
-  });
-  renderPacks();
 }
 
 // ---------------- 注释样式 ----------------

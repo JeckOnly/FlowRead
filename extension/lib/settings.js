@@ -42,7 +42,7 @@ export const DEFAULTS = {
   glossScale: 100,            // 相对当前显示方式的默认字号，百分比
   glossOpacity: null,         // 不透明度百分比，未设置时沿用各显示方式的默认值
   underlineColor: '',         // 空值使用网页浅色 / 深色主题默认色
-  glossLanguage: 'zh',        // 释义语言：zh（内置）| ja | ko（释义包按需下载）
+  glossLanguage: 'zh',        // 释义语言：zh | ja | ko（均内置）
 };
 
 export const GLOSS_COLORS = [

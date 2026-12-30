@@ -67,6 +67,8 @@ test('五种界面语言的授权弹窗与窄屏设置页完整显示', async ({
     await page.setViewportSize({ width: 320, height: 600 });
     await page.goto(root + 'popup.html?url=https://example.org/');
     await expect(page.locator('#grantBtn')).toBeVisible();
+    await expect(page.locator('#autoPrivacy')).toContainText('AI');
+    await expect(page.locator('#autoAI')).toHaveAttribute('aria-describedby', /autoPrivacy/);
     await expect(page.locator('#levelName')).not.toBeEmpty();
     await expect(page.locator('.mode-sample')).toHaveCount(4);
     expect(await page.evaluate(() => document.body.scrollWidth), uiLanguage).toBeLessThanOrEqual(320);
@@ -80,7 +82,30 @@ test('五种界面语言的授权弹窗与窄屏设置页完整显示', async ({
       await link.click();
       await expect(link).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('main section:visible')).toHaveCount(1);
+      if (await link.getAttribute('href') === '#about') {
+        const policy = page.locator('#privacy');
+        await expect(policy.locator('article')).toHaveCount(2);
+        const lang = uiLanguage.startsWith('zh') ? 'zh-CN' : 'en';
+        await expect(policy.locator('details[open]')).toHaveAttribute('lang', lang);
+        await expect(policy.locator('article:visible')).toContainText('ChatGPT');
+      }
       expect(await page.evaluate(() => document.body.scrollWidth), uiLanguage).toBeLessThanOrEqual(360);
     }
   }
+});
+
+test('离线打开内置政策，能切换中英文并返回 AI 设置', async ({ context, extId }) => {
+  const page = await context.newPage();
+  await context.setOffline(true);
+  await page.goto(`chrome-extension://${extId}/options.html#ai`);
+  await page.locator('#ai a[data-i18n="privacy_policy"]').click();
+  await expect(page.locator('nav [aria-current]')).toHaveAttribute('href', '#about');
+  await expect(page.locator('#privacy article[lang="zh-CN"]')).toContainText('选中文字及上下文');
+  await page.locator('#privacy details[lang="en"] summary').click();
+  await expect(page.locator('#privacy article[lang="en"]')).toBeVisible();
+  await expect(page.locator('#about a[href^="http"]')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#privacy article:visible')).toContainText('词本同步');
+  await page.goBack();
+  await expect(page.locator('#ai')).toBeVisible();
 });

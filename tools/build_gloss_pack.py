@@ -6,7 +6,7 @@
   https://kaikki.org/dictionary/Korean/kaikki.org-dictionary-Korean.jsonl
 
 用法：python3 -I tools/build_gloss_pack.py <lang: ja|ko> <kaikki jsonl> [最大词频排名，默认 25000]
-输出：glosspacks/<lang>/gloss-<lang>-<版本>.tsv，并更新 glosspacks/index.json
+输出：extension/glosspacks/<lang>/gloss-<lang>-<版本>.tsv，并更新 extension/glosspacks/index.json
 
 思路：日语词条「関税」的英文释义是 "tariff; customs duty"，反过来就得到 tariff → 関税。
 一个英文词会对应多个候选，按下面的规则排序：
@@ -145,7 +145,7 @@ def main(lang, src, max_rank=25000):
     header = f'# FlowRead gloss pack en→{lang} v{version}. Data: English Wiktionary via Wiktextract/kaikki.org, CC BY-SA 4.0.\n'
     body = (header + '\n'.join(lines) + '\n').encode('utf-8')
 
-    outdir = os.path.join(ROOT, 'glosspacks', lang)
+    outdir = os.path.join(ROOT, 'extension', 'glosspacks', lang)
     os.makedirs(outdir, exist_ok=True)
     for old in os.listdir(outdir):
         if old.startswith(f'gloss-{lang}-') and old.endswith('.tsv'):
@@ -154,7 +154,7 @@ def main(lang, src, max_rank=25000):
     with open(os.path.join(outdir, name), 'wb') as f:
         f.write(body)
 
-    index_path = os.path.join(ROOT, 'glosspacks', 'index.json')
+    index_path = os.path.join(ROOT, 'extension', 'glosspacks', 'index.json')
     index = json.load(open(index_path, encoding='utf-8')) if os.path.exists(index_path) else {'packs': {}}
     index['packs'][lang] = {
         'version': version, 'file': f'{lang}/{name}', 'size': len(body),

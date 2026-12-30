@@ -1,5 +1,6 @@
 """Build and verify a Chrome Web Store ZIP from the current extension directory."""
 
+import hashlib
 import json
 import re
 import subprocess
@@ -26,7 +27,7 @@ def read_source(path):
     data = path.read_bytes()
     if data.startswith(b"%TSD-Header-###%"):
         raise ValueError(f"{path} 含文件保护头，无法读取原始内容")
-    if path.suffix in {".js", ".css", ".html", ".json", ".svg", ".tsv", ".txt"}:
+    if path.suffix in {".md", ".js", ".css", ".html", ".json", ".svg", ".tsv", ".txt"}:
         if b"\0" in data:
             raise ValueError(f"{path} 含异常二进制内容")
         data.decode("utf-8")
@@ -68,10 +69,24 @@ def check_manifest(files):
     return version
 
 
+def check_offline_files(files):
+    for path in ('privacy.html', 'glosspacks/LICENSE.md', 'glosspacks/index.json'):
+        if not files.get(path):
+            raise ValueError(f"缺少离线资源: {path}")
+    packs = json.loads(files['glosspacks/index.json'])['packs']
+    for lang in ('ja', 'ko'):
+        meta = packs[lang]
+        path = 'glosspacks/' + meta['file']
+        data = files.get(path)
+        if not data or len(data) != meta['size'] or hashlib.sha256(data).hexdigest() != meta['sha256']:
+            raise ValueError(f"释义包缺失或校验失败: {path}")
+
+
 def main():
     root = Path("extension")
     files = {p.relative_to(root).as_posix(): read_source(p) for p in source_files(root)}
     version = check_manifest(files)
+    check_offline_files(files)
     output = Path("dist") / f"flowread-{version}.zip"
     output.parent.mkdir(exist_ok=True)
     # 在同一文件系统中生成并回读临时包，所有检查通过后才替换旧包。

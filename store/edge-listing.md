@@ -20,10 +20,10 @@
 ## 3. 属性（Properties）
 
 - **类别**：Productivity（Edge 没有「教育」类）
-- **隐私政策要求**：是。扩展会访问个人信息：用 ChatGPT 登录时的姓名和邮箱、用户的 API Key，均只保存在本机。
-- **隐私政策网址**：https://github.com/JeckOnly/FlowRead/blob/main/PRIVACY.md
-- **网站网址**：https://github.com/JeckOnly/FlowRead
-- **支持联系方式**：https://github.com/JeckOnly/FlowRead/issues
+- **隐私政策要求**：是。扩展在本机处理网页文字及词本。AI 请求会将相关文字发给所选服务商，认证信息只发送给相应服务。用 ChatGPT 登录时会处理姓名、邮箱和标识，再次登录时可能将邮箱作为提示发给 OpenAI。详情见隐私政策。
+- **隐私政策网址**　将 [extension/privacy.html](../extension/privacy.html) 独立托管后，填写可匿名访问的 HTTPS 网址。内置的「关于」页面供离线阅读，不能将本地扩展地址填入此字段。
+- **网站网址**　有长期可访问的独立网站时填写。
+- **支持联系方式**　使用已验证的公开联系邮箱。
 - **成人内容**：否
 
 ## 4. 商品详情（Store listings）→ 添加语言：中文（简体）
@@ -52,7 +52,7 @@
 ```
 FlowRead annotates English words above the user's vocabulary level with Chinese glosses on major English news/video sites (CNN, BBC, Reuters, YouTube, WSJ, NYT, etc.). No account is needed to test the core feature: open any article on https://www.bbc.com/news, unknown words get small Chinese annotations; click one to open a word card with US IPA and text-to-speech.
 
-Permissions: host permissions are limited to the listed news/video sites, api.openai.com / auth.openai.com, and http://127.0.0.1/* (only to intercept the OAuth loopback redirect http://127.0.0.1:14551/auth/callback used by "Sign in with ChatGPT", via a temporary declarativeNetRequest rule that is removed after sign-in). Other sites are opt-in per site from the toolbar popup via optional host permissions. AI features are optional, off by default, and require the user's own OpenAI-compatible API key or ChatGPT sign-in. No remote code. Source: https://github.com/JeckOnly/FlowRead (MIT).
+Permissions: host permissions are limited to the listed news/video sites, api.openai.com / auth.openai.com, and http://127.0.0.1/* (only to intercept the OAuth loopback redirect http://127.0.0.1:14551/auth/callback used by "Sign in with ChatGPT", via a declarativeNetRequest rule that the extension attempts to remove after the last pending callback, but which may remain if the sign-in tab is closed early). Users can grant optional access to one site, all sites or a custom API host. AI features are optional, off by default, and require the user's own OpenAI-compatible API key or ChatGPT sign-in. When AI is configured, clicking 注 on a selected phrase or a dictionary miss sends the selection and context for explanation. Automatic AI glosses send nearby paragraphs. Multiple selected providers may receive the same text on failover. No remote code. The privacy policy and all three dictionaries are available offline in the extension.
 ```
 
 ## 提交
