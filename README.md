@@ -217,10 +217,15 @@ node tools/smoke-real-sites.js /tmp/out   # 真实站点检查，输出截图和
 
 ## 打包与上架
 
+打包需要 Python 3.9+ 和 Node.js 18+，无需安装第三方依赖。脚本直接读取当前 `extension/` 目录，包含尚未提交的改动和新增文件，跳过隐藏文件和隐藏目录。请先移走与发布无关的文件。
+
 ```bash
 ./tools/package.sh              # → dist/flowread-<version>.zip，manifest.json 位于根目录
+python3 tests/test_package.py   # 在临时目录中运行打包回归测试
 node store/make-assets.mjs      # 重新生成商店截图与宣传图（store/assets/）
 ```
+
+脚本会检查文件保护头、JSON 和 JavaScript 语法、清单引用的资源，并回读 ZIP 逐文件比对。校验通过后才替换同版本的旧包。若打包失败，请修复报错后重新运行，避免误传旧包。
 
 商店后台要填的各项内容（说明、权限理由、数据使用声明、隐私政策网址）：
 - Chrome 应用商店：[store/listing.md](store/listing.md)
