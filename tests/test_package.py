@@ -49,6 +49,7 @@ class PackageTest(unittest.TestCase):
         result = self.package()
         self.assertEqual(result.returncode, 0, result.stderr)
         with ZipFile(self.output) as archive:
+            self.assertNotIn("key", json.loads(archive.read("manifest.json")))
             self.assertCountEqual(archive.namelist(), self.files)
             for name, content in self.files.items():
                 self.assertEqual(archive.read(name), content, name)
@@ -69,6 +70,7 @@ class PackageTest(unittest.TestCase):
             ("content.css", b"%TSD-Header-###%\x00"),
             ("background.js", b"function ("),
             ("manifest.json", b"{"),
+            ("manifest.json", json.dumps(dict(json.loads(self.files["manifest.json"]), key="")).encode()),
             ("popup.html", None),
             ("privacy.html", None),
             ("glosspacks/LICENSE.md", None),

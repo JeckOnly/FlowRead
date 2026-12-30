@@ -45,6 +45,8 @@ def read_source(path):
 
 def check_manifest(files):
     manifest = json.loads(files["manifest.json"])
+    if "key" in manifest:
+        raise ValueError("商店上传包的 manifest.json 不得包含 key 字段")
     version = manifest["version"]
     if not isinstance(version, str) or not re.fullmatch(r"[0-9]{1,5}(\.[0-9]{1,5}){0,3}", version):
         raise ValueError("manifest.json 版本号格式错误")

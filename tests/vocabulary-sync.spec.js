@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test, expect, setStorage, getStorage } from './helpers.js';
 import { mergeLists } from '../extension/lib/vocabulary-sync.js';
@@ -11,11 +10,8 @@ async function options(context, extId) {
   return page;
 }
 
-test('公钥固定扩展 ID，只同步词表和水平，保留原 JSON 格式并可迁移旧版', async ({ context, extId, sw }) => {
-  const key = await sw.evaluate(() => chrome.runtime.getManifest().key);
-  const expected = createHash('sha256').update(Buffer.from(key, 'base64')).digest('hex')
-    .slice(0, 32).replace(/./g, (c) => String.fromCharCode(97 + parseInt(c, 16)));
-  expect(extId).toBe(expected);
+test('清单不含 key，只同步词表和水平，保留原 JSON 格式并可迁移旧版', async ({ context, extId, sw }) => {
+  expect(await sw.evaluate(() => chrome.runtime.getManifest())).not.toHaveProperty('key');
   const page = await options(context, extId);
   expect(await synced(sw)).toEqual({});
   await setStorage(sw, {

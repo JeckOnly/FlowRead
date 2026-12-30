@@ -412,7 +412,7 @@ $('saveLists').addEventListener('click', async () => {
   setStatus($('listStatus'), t('saved'), 'ok');
   setTimeout(() => setStatus($('listStatus'), ''), 2000);
 });
-// 固定扩展 ID 后可从原版的 JSON 合并词表。只接受词表字段，不导入其他设置。
+// 可从旧版导出的 JSON 合并词表。只接受词表字段，不导入其他设置。
 $('importLists').addEventListener('click', () => $('wordFile').click());
 $('wordFile').addEventListener('change', async (event) => {
   const [file] = event.target.files;

@@ -1,6 +1,5 @@
 {
   "manifest_version": 3,
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsN89zSkC1G4CTNDrL3+LA4kKNQbyjU1oL1nOopn3Ehihnwv0o2Ybz+7jmvKVI2wz/9fWYNpcgOACHQzArMpnQ/uYAP4ipJ6LQw3hMM20tIdQoT3qVTNFC85hhCgdhUCJ4SWGFgnKUhYNsrzlAyLm8xpdekwyZXMSSFPNf67OO4rQNKd0umXugitPUk99Keb86WGZDsn2mOrUDmdiuTsZrrXfqvkrX3h4jlIac6Q7wsIAsU3mo3Tua00IYILo55LEAPN2XowkpINSzm+C8gk0c5jfc8cMi3el/L4gWp6KBM8bb75jcof+S1B7FPs+wy+3+UcaJdbGAk4fApSJkFYARQIDAQAB",
   "default_locale": "zh_CN",
   "name": "__MSG_appName__",
   "short_name": "FlowRead",
